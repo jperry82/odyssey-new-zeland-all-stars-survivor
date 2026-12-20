@@ -130,30 +130,23 @@ body {
 
 }
 
-.ambient-particles {
 
-    position: absolute;
-    inset: 0;
+@keyframes particleDrift {
+    from {
+        background-position:
+            0 0,
+            50px 80px,
+            120px 40px;
+    }
 
-    z-index: -1;
-    pointer-events: none;
-
-    background-image:
-
-        radial-gradient(
-            circle,
-            #d4b47755 1px,
-            transparent 2px
-        );
-
-    background-size: 100px 100px;
-
-    opacity: 0.2;
-
-    animation:
-        particleDrift 30s linear infinite;
-
+    to {
+        background-position:
+            173px -422px,
+            307px -227px,
+            509px -391px;
+    }
 }
+
 
 /* ==========================================
    CEREMONY HEADER
