@@ -766,3 +766,233 @@ button:disabled {
     }
 
 }
+
+
+/* ==========================================
+   STAGE 2.4.8
+   IMMERSIVE BRANDING REFINEMENT
+========================================== */
+
+/* Enhanced presentation background */
+
+.presentation {
+
+    background:
+        radial-gradient(
+            ellipse at 50% 0%,
+            #385440 0%,
+            transparent 60%
+        ),
+        linear-gradient(
+            145deg,
+            #14251e,
+            #050809
+        );
+
+}
+
+/* Larger official game logo */
+
+.season-logo {
+
+    width: 32cqw;
+    height: 13cqw;
+
+    object-fit: contain;
+
+    margin: 0 auto 0.3cqw;
+
+    filter:
+        drop-shadow(0 0 25px #d4b47755);
+
+}
+
+/* Compact header typography */
+
+.ceremony-header h1 {
+
+    font-size: 2.1cqw;
+    letter-spacing: 0.3cqw;
+
+}
+
+.season-subtitle {
+
+    font-size: 0.85cqw;
+    margin-top: 0.25cqw;
+
+}
+
+/* Compact contestant reveal */
+
+.reveal-area {
+
+    min-height: 6.5cqw;
+
+    margin: 0.7cqw auto;
+    padding: 0.4cqw 1.5cqw;
+
+    width: 80%;
+
+}
+
+#contestantName {
+
+    font-size: 2.6cqw;
+    margin: 0.3cqw 0;
+
+}
+
+/* Immersive tribe panels */
+
+.tribe-card {
+
+    isolation: isolate;
+
+    padding: 0.65cqw;
+
+    background: #080d10;
+
+    border: 2px solid var(--tribe-color);
+    border-top: 4px solid var(--tribe-accent);
+
+    box-shadow:
+        0 0 25px
+        color-mix(
+            in srgb,
+            var(--tribe-color) 50%,
+            transparent
+        );
+
+}
+
+/* Integrate official tribe artwork */
+
+.tribe-image {
+
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+    opacity: 0.75;
+
+    border-radius: 0;
+
+    z-index: -2;
+
+    transition:
+        opacity 0.4s ease,
+        transform 0.6s ease;
+
+}
+
+/* Dark overlay for text readability */
+
+.tribe-card::before {
+
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    z-index: -1;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(0, 0, 0, 0.20) 0%,
+            rgba(0, 0, 0, 0.35) 45%,
+            rgba(0, 0, 0, 0.85) 100%
+        );
+
+    pointer-events: none;
+
+}
+
+/* Tribe names */
+
+.tribe-card h2 {
+
+    font-size: 2.3cqw;
+
+    margin: 0.3cqw 0;
+
+    text-shadow:
+        0 2px 4px #000,
+        0 0 12px var(--tribe-color);
+
+}
+
+/* Tribe contestant count */
+
+.tribe-count {
+
+    font-size: 0.9cqw;
+
+    color: #ffffff;
+
+    text-shadow: 0 2px 5px #000;
+
+    margin-bottom: 0.5cqw;
+
+}
+
+/* Transparent roster panels */
+
+.tribe-roster {
+
+    gap: 0.15cqw;
+
+}
+
+.tribe-roster li {
+
+    background: rgba(0, 0, 0, 0.55);
+
+    border-left:
+        3px solid var(--tribe-accent);
+
+    font-size: 1.05cqw;
+
+    text-shadow: 0 2px 4px #000;
+
+    overflow: hidden;
+
+}
+
+.tribe-roster li.empty-slot {
+
+    color: rgba(255, 255, 255, 0.45);
+
+    background: rgba(0, 0, 0, 0.25);
+
+}
+
+/* Enhanced tribe reveal illumination */
+
+.tribe-card.highlight {
+
+    transform: scale(1.015);
+
+    border-color: var(--tribe-accent);
+
+    box-shadow:
+        0 0 40px var(--tribe-color),
+        0 0 15px var(--tribe-accent),
+        inset 0 0 30px var(--tribe-color);
+
+}
+
+.tribe-card.highlight .tribe-image {
+
+    opacity: 1;
+
+    transform: scale(1.05);
+
+}
