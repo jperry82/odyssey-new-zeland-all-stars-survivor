@@ -1,0 +1,768 @@
+
+/* ==========================================
+   ODYSSEY SURVIVOR
+   Shared Ceremony Stylesheet
+   Version 0.1.0
+========================================== */
+
+:root {
+
+    --background: #080d10;
+    --panel: #10191d;
+    --gold: #d4b477;
+    --text: #f4f4f4;
+    --muted: #a6b2b5;
+    --border: #29373b;
+
+    --kararea: #087d20;
+    --kararea-accent: #a5e45d;
+
+    --whai: #dc842b;
+    --whai-accent: #f5f57a;
+
+    --puru: #a76159;
+    --puru-accent: #f39764;
+
+    --tuatara: #a600de;
+    --tuatara-accent: #00cff3;
+
+    --hipitoa: #2459b5;
+    --hipitoa-accent: #ff6900;
+
+    --mangopare: #d43d85;
+    --mangopare-accent: #cf65e2;
+
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+
+    margin: 0;
+    padding: 20px;
+
+    background: var(--background);
+    color: var(--text);
+
+    font-family:
+        "Segoe UI", Arial, sans-serif;
+
+}
+
+.ceremony-app {
+
+    width: 100%;
+    max-width: 1920px;
+    margin: 0 auto;
+
+}
+
+/* ==========================================
+   PRESENTATION
+========================================== */
+
+.presentation {
+
+    position: relative;
+    isolation: isolate;
+
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    aspect-ratio: 16 / 9;
+
+    padding: 2%;
+
+    container-type: inline-size;
+
+    overflow: hidden;
+
+    background:
+
+        radial-gradient(
+            ellipse at 50% 10%,
+            #294238 0%,
+            transparent 55%
+        ),
+
+        radial-gradient(
+            ellipse at 0% 100%,
+            #132a1e 0%,
+            transparent 45%
+        ),
+
+        linear-gradient(
+            145deg,
+            #101b20,
+            #050809
+        );
+
+    border: 1px solid #3d4a42;
+    border-radius: 12px;
+
+    box-shadow:
+        0 10px 50px #0008,
+        inset 0 0 100px #0005;
+
+}
+
+.ambient-glow {
+
+    position: absolute;
+    inset: 0;
+
+    pointer-events: none;
+    z-index: -1;
+
+    background:
+
+        radial-gradient(
+            circle at 50% 35%,
+            #d4b47715,
+            transparent 50%
+        );
+
+    animation:
+        ambientPulse 8s ease-in-out infinite;
+
+}
+
+.ambient-particles {
+
+    position: absolute;
+    inset: 0;
+
+    z-index: -1;
+    pointer-events: none;
+
+    background-image:
+
+        radial-gradient(
+            circle,
+            #d4b47755 1px,
+            transparent 2px
+        );
+
+    background-size: 100px 100px;
+
+    opacity: 0.2;
+
+    animation:
+        particleDrift 30s linear infinite;
+
+}
+
+/* ==========================================
+   CEREMONY HEADER
+========================================== */
+
+.ceremony-header {
+
+    text-align: center;
+    flex-shrink: 0;
+
+}
+
+.season-logo {
+
+    display: block;
+
+    width: 17cqw;
+    height: 9cqw;
+
+    object-fit: contain;
+
+    margin: 0 auto 0.5cqw;
+
+    filter:
+        drop-shadow(0 0 15px #d4b47740);
+
+}
+
+.ceremony-header h1 {
+
+    margin: 0;
+
+    color: var(--gold);
+
+    font-size: 2.3cqw;
+    font-weight: 800;
+    letter-spacing: 0.25cqw;
+
+    text-shadow: 0 2px 12px #000;
+
+}
+
+.season-subtitle {
+
+    margin: 0.4cqw 0 0;
+
+    font-size: 0.95cqw;
+    letter-spacing: 0.35cqw;
+
+    color: var(--muted);
+
+}
+
+/* ==========================================
+   CONTESTANT REVEAL
+========================================== */
+
+.reveal-area {
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    min-height: 8cqw;
+
+    margin: 1cqw auto;
+    padding: 0.7cqw 2cqw;
+
+    width: 75%;
+
+    text-align: center;
+
+    background: #080e12c9;
+
+    border: 1px solid #d4b47770;
+    border-radius: 8px;
+
+    box-shadow:
+        0 0 25px #d4b47715;
+
+}
+
+.reveal-label {
+
+    margin: 0;
+
+    color: var(--gold);
+
+    font-size: 0.85cqw;
+    letter-spacing: 0.25cqw;
+
+}
+
+#contestantName {
+
+    margin: 0.5cqw 0;
+
+    font-size: 2.7cqw;
+    font-weight: 800;
+
+    overflow-wrap: anywhere;
+
+    text-shadow: 0 0 15px #ffffff25;
+
+}
+
+#assignmentText {
+
+    margin: 0;
+
+    color: var(--muted);
+    font-size: 0.9cqw;
+
+}
+
+/* ==========================================
+   TRIBE PANELS
+========================================== */
+
+.tribe-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 1.2cqw;
+
+    flex: 1;
+    min-height: 0;
+
+}
+
+.kararea {
+    --tribe-color: var(--kararea);
+    --tribe-accent: var(--kararea-accent);
+}
+
+.whai {
+    --tribe-color: var(--whai);
+    --tribe-accent: var(--whai-accent);
+}
+
+.puru {
+    --tribe-color: var(--puru);
+    --tribe-accent: var(--puru-accent);
+}
+
+.tribe-card {
+
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    min-width: 0;
+    min-height: 0;
+
+    padding: 0.8cqw;
+
+    overflow: hidden;
+
+    background:
+
+        linear-gradient(
+            180deg,
+            color-mix(
+                in srgb,
+                var(--tribe-color) 30%,
+                #090e11
+            ),
+            #090e11
+        );
+
+    border: 2px solid var(--tribe-color);
+    border-top: 4px solid var(--tribe-accent);
+    border-radius: 10px;
+
+    box-shadow:
+
+        0 0 20px
+        color-mix(
+            in srgb,
+            var(--tribe-color) 35%,
+            transparent
+        );
+
+    transition:
+        transform 0.3s,
+        box-shadow 0.3s;
+
+}
+
+.tribe-image {
+
+    width: 90%;
+    height: 6.5cqw;
+
+    object-fit: contain;
+
+    border-radius: 4px;
+
+}
+
+.tribe-card h2 {
+
+    margin: 0.4cqw 0 0;
+
+    color: var(--tribe-accent);
+
+    font-size: 1.8cqw;
+    letter-spacing: 0.2cqw;
+
+}
+
+.tribe-count {
+
+    margin: 0.3cqw 0 0.6cqw;
+
+    color: #ddd;
+
+    font-size: 0.85cqw;
+    font-weight: 600;
+    letter-spacing: 0.08cqw;
+
+}
+
+.tribe-roster {
+
+    display: grid;
+
+    grid-template-rows:
+        repeat(10, minmax(0, 1fr));
+
+    gap: 0.2cqw;
+
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+
+    padding: 0;
+    margin: 0;
+
+    list-style: none;
+
+}
+
+.tribe-roster li {
+
+    display: flex;
+    align-items: center;
+
+    min-width: 0;
+    min-height: 0;
+
+    padding: 0 0.7cqw;
+
+    font-size: 1cqw;
+    font-weight: 600;
+
+    background:
+
+        color-mix(
+            in srgb,
+            var(--tribe-color) 15%,
+            transparent
+        );
+
+    border-left:
+        2px solid var(--tribe-color);
+
+    border-radius: 3px;
+
+}
+
+.tribe-roster li.empty-slot {
+
+    color: #ffffff25;
+    font-weight: 400;
+
+}
+
+.tribe-card.highlight {
+
+    transform: scale(1.025);
+
+    box-shadow:
+        0 0 35px var(--tribe-color),
+        inset 0 0 25px var(--tribe-color);
+
+    border-color: var(--tribe-accent);
+
+}
+
+/* ==========================================
+   PRESENTATION FOOTER
+========================================== */
+
+.presentation-footer {
+
+    flex-shrink: 0;
+
+    margin-top: 0.7cqw;
+    text-align: center;
+
+}
+
+.presentation-footer p {
+
+    margin: 0 0 0.5cqw;
+
+    font-size: 0.8cqw;
+    letter-spacing: 0.2cqw;
+
+    color: var(--muted);
+
+}
+
+.progress-track {
+
+    height: 0.4cqw;
+
+    background: #ffffff12;
+
+    border-radius: 20px;
+    overflow: hidden;
+
+}
+
+.progress-fill {
+
+    width: 0%;
+    height: 100%;
+
+    background:
+
+        linear-gradient(
+            90deg,
+            var(--kararea),
+            var(--whai),
+            var(--puru-accent)
+        );
+
+    transition: width 0.4s ease;
+
+}
+
+/* ==========================================
+   HOST CONTROLS
+========================================== */
+
+.host-controls {
+
+    margin-top: 24px;
+    padding: 24px;
+
+    background: var(--panel);
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+}
+
+.control-heading {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+    margin-bottom: 20px;
+
+}
+
+.control-heading h2 {
+
+    margin: 0;
+    font-size: 22px;
+
+}
+
+.control-heading p {
+
+    margin: 5px 0 0;
+    color: var(--muted);
+
+}
+
+.status-indicator {
+
+    padding: 8px 14px;
+
+    color: var(--kararea-accent);
+
+    background: #087d2025;
+
+    border: 1px solid #087d20;
+    border-radius: 6px;
+
+    font-size: 12px;
+    font-weight: 700;
+
+}
+
+.roster-input label {
+
+    display: block;
+
+    margin-bottom: 10px;
+    font-weight: 600;
+
+}
+
+textarea {
+
+    width: 100%;
+    min-height: 150px;
+
+    padding: 15px;
+
+    color: var(--text);
+    background: #080e12;
+
+    border: 1px solid var(--border);
+    border-radius: 6px;
+
+    font: inherit;
+
+    resize: vertical;
+
+}
+
+textarea:focus {
+
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+
+}
+
+.roster-feedback {
+
+    color: var(--muted);
+    font-size: 14px;
+
+}
+
+.button-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 12px;
+
+}
+
+button {
+
+    min-height: 46px;
+
+    padding: 12px;
+
+    color: var(--text);
+    background: #243237;
+
+    border: 1px solid #43545a;
+    border-radius: 6px;
+
+    font: inherit;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s,
+        border-color 0.2s;
+
+}
+
+button:hover:not(:disabled) {
+
+    background: #35464d;
+    border-color: var(--gold);
+
+}
+
+button:focus-visible {
+
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+
+}
+
+button.primary-button {
+
+    background: #176a35;
+    border-color: #278b48;
+
+}
+
+button.danger-button {
+
+    background: #5a2222;
+    border-color: #934040;
+
+}
+
+button:disabled {
+
+    opacity: 0.4;
+    cursor: not-allowed;
+
+}
+
+.development-note {
+
+    margin-bottom: 0;
+
+    color: var(--muted);
+    font-size: 13px;
+
+}
+
+/* ==========================================
+   FULLSCREEN PRESENTATION
+========================================== */
+
+.presentation:fullscreen {
+
+    width: min(100vw, 177.7778vh);
+    height: min(100vh, 56.25vw);
+
+    margin: auto;
+
+    border: none;
+    border-radius: 0;
+
+}
+
+.presentation::backdrop {
+    background: #000;
+}
+
+/* ==========================================
+   AMBIENT ANIMATIONS
+========================================== */
+
+@keyframes ambientPulse {
+
+    0%, 100% {
+        opacity: 0.4;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+}
+
+@keyframes particleDrift {
+
+    from {
+        background-position: 0 0;
+    }
+
+    to {
+        background-position: 100px -200px;
+    }
+
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 700px) {
+
+    body {
+        padding: 8px;
+    }
+
+    .host-controls {
+        padding: 15px;
+    }
+
+    .button-grid {
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
+    }
+
+    .control-heading h2 {
+        font-size: 18px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+
+        animation: none !important;
+        transition: none !important;
+
+    }
+
+}
