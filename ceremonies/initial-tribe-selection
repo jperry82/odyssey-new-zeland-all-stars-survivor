@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots"
+          content="noindex, nofollow, noarchive">
+
+    <title>Tribe Selection | Odyssey Survivor</title>
+
+    <link rel="stylesheet"
+          href="../assets/css/ceremony.css">
+
+</head>
+
+<body>
+
+    <main class="ceremony-app">
+
+        <!-- CINEMATIC PRESENTATION AREA -->
+
+        <section id="presentation"
+                 class="presentation">
+
+            <div class="ambient-glow"></div>
+            <div class="ambient-particles"></div>
+
+            <header class="ceremony-header">
+
+                <img
+                    class="season-logo"
+                    src="../assets/images/Main%20Logo.jpg"
+                    alt="Odyssey Survivor New Zealand All Stars">
+
+                <h1>TRIBE SELECTION CEREMONY</h1>
+
+                <p class="season-subtitle">
+                    NEW ZEALAND — ALL STARS
+                </p>
+
+            </header>
+
+            <!-- CONTESTANT REVEAL -->
+
+            <section class="reveal-area">
+
+                <p id="revealLabel"
+                   class="reveal-label">
+                    THE NEXT CASTAWAY
+                </p>
+
+                <h2 id="contestantName"
+                    aria-live="polite">
+                    AWAITING CEREMONY
+                </h2>
+
+                <p id="assignmentText">
+                    30 castaways. Three tribes. One Survivor.
+                </p>
+
+            </section>
+
+            <!-- TRIBE PANELS -->
+
+            <section class="tribe-grid">
+
+                <!-- KARAREA -->
+
+                <article id="tribe-kararea"
+                         class="tribe-card kararea">
+
+                    <img
+                        class="tribe-image"
+                        src="../assets/images/Kararea.jpg"
+                        alt="Kararea tribe">
+
+                    <h2>KARAREA</h2>
+
+                    <p class="tribe-count">
+                        <span id="count-kararea">0</span>
+                        / 10 CASTAWAYS
+                    </p>
+
+                    <ol id="roster-kararea"
+                        class="tribe-roster">
+                    </ol>
+
+                </article>
+
+                <!-- WHAI -->
+
+                <article id="tribe-whai"
+                         class="tribe-card whai">
+
+                    <img
+                        class="tribe-image"
+                        src="../assets/images/Whai.jpg"
+                        alt="Whai tribe">
+
+                    <h2>WHAI</h2>
+
+                    <p class="tribe-count">
+                        <span id="count-whai">0</span>
+                        / 10 CASTAWAYS
+                    </p>
+
+                    <ol id="roster-whai"
+                        class="tribe-roster">
+                    </ol>
+
+                </article>
+
+                <!-- PURU -->
+
+                <article id="tribe-puru"
+                         class="tribe-card puru">
+
+                    <img
+                        class="tribe-image"
+                        src="../assets/images/Puru.jpg"
+                        alt="Puru tribe">
+
+                    <h2>PURU</h2>
+
+                    <p class="tribe-count">
+                        <span id="count-puru">0</span>
+                        / 10 CASTAWAYS
+                    </p>
+
+                    <ol id="roster-puru"
+                        class="tribe-roster">
+                    </ol>
+
+                </article>
+
+            </section>
+
+            <!-- CEREMONY PROGRESS -->
+
+            <footer class="presentation-footer">
+
+                <p>
+                    <span id="assignedCount">0</span>
+                    OF 30 CASTAWAYS ASSIGNED
+                </p>
+
+                <div class="progress-track">
+
+                    <div id="ceremonyProgress"
+                         class="progress-fill">
+                    </div>
+
+                </div>
+
+            </footer>
+
+        </section>
+
+        <!-- HOST CONTROL CENTER -->
+
+        <section class="host-controls">
+
+            <div class="control-heading">
+
+                <div>
+
+                    <h2>Ceremony Host Controls</h2>
+
+                    <p>
+                        Initial tribe assignment
+                    </p>
+
+                </div>
+
+                <span id="ceremonyStatus"
+                      class="status-indicator">
+                    STANDBY
+                </span>
+
+            </div>
+
+            <!-- ROSTER INPUT -->
+
+            <div class="roster-input">
+
+                <label for="contestantRoster">
+                    Contestant Roster
+                </label>
+
+                <textarea
+                    id="contestantRoster"
+                    rows="8"
+                    placeholder="Paste 30 contestant names here, one name per line."
+                    spellcheck="false"></textarea>
+
+                <p id="rosterFeedback"
+                   class="roster-feedback">
+                    Awaiting contestant roster.
+                </p>
+
+            </div>
+
+            <!-- PRIMARY CONTROLS -->
+
+            <div class="button-grid">
+
+                <button id="validateButton"
+                        disabled>
+                    Validate Roster
+                </button>
+
+                <button id="startButton"
+                        class="primary-button"
+                        disabled>
+                    Start Ceremony
+                </button>
+
+                <button id="pauseButton"
+                        disabled>
+                    Pause / Resume
+                </button>
+
+                <button id="fullscreenButton">
+                    Full Screen
+                </button>
+
+                <button id="musicButton">
+                    Music: ON
+                </button>
+
+                <button id="effectsButton"
+                        disabled>
+                    Effects: ON
+                </button>
+
+                <button id="copyButton"
+                        disabled>
+                    Copy Assignments
+                </button>
+
+                <button id="downloadButton"
+                        disabled>
+                    Download Results
+                </button>
+
+                <button id="resetButton"
+                        class="danger-button"
+                        disabled>
+                    Reset Ceremony
+                </button>
+
+            </div>
+
+            <p class="development-note">
+                Development preview — randomization and
+                ceremony animations are not yet enabled.
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- SOUNDTRACK -->
+
+    <audio
+        id="ceremonyAudio"
+        src="../assets/audio/The_Choosing.mp3"
+        preload="metadata">
+    </audio>
+
+    <script
+        src="../assets/js/initial-tribe-selection.js"
+        defer>
+    </script>
+
+</body>
+
+</html>
