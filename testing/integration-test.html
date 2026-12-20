@@ -1,1 +1,224 @@
 
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Odyssey Survivor | API Diagnostics</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 30px 15px;
+            background: #101810;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+        }
+
+        main {
+            max-width: 800px;
+            margin: auto;
+            padding: 30px;
+            background: #173d28;
+            border: 1px solid #38761d;
+            border-radius: 14px;
+        }
+
+        h1 {
+            margin-top: 0;
+            letter-spacing: 2px;
+        }
+
+        h2 {
+            color: #a5e45d;
+            font-weight: normal;
+        }
+
+        .status {
+            padding: 18px;
+            margin: 20px 0;
+            border-radius: 8px;
+            background: #333333;
+            font-weight: bold;
+        }
+
+        .online {
+            background: #274e13;
+            color: #d9ead3;
+        }
+
+        .offline {
+            background: #660000;
+            color: #f4cccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: #a5e45d;
+            color: #173d28;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: wait;
+        }
+
+        pre {
+            padding: 18px;
+            background: #101810;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        a {
+            color: #a5e45d;
+        }
+
+        footer {
+            margin-top: 25px;
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <main>
+
+        <h1>ODYSSEY SURVIVOR</h1>
+
+        <h2>API Connectivity Diagnostics</h2>
+
+        <p>
+            Tests communication between GitHub Pages
+            and Google Apps Script.
+        </p>
+
+        <div id="status" class="status">
+            NOT TESTED
+        </div>
+
+        <button id="testButton">
+            RUN CONNECTION TEST
+        </button>
+
+        <h3>Execution Results</h3>
+
+        <pre id="output">Awaiting test execution...</pre>
+
+        <p>
+            <a href="../index.html">
+                Return to Game Portal
+            </a>
+        </p>
+
+        <footer>
+            Development Environment | v0.1.0
+        </footer>
+
+    </main>
+
+    <script type="module">
+
+        import { SurvivorAPI }
+        from "../assets/js/api.js";
+
+        const button =
+            document.getElementById("testButton");
+
+        const status =
+            document.getElementById("status");
+
+        const output =
+            document.getElementById("output");
+
+
+        button.addEventListener("click", async () => {
+
+            button.disabled = true;
+
+            status.className = "status";
+            status.textContent = "CONNECTING...";
+
+            output.textContent =
+                "Sending request to Google Apps Script...";
+
+            const startTime = performance.now();
+
+            try {
+
+                const result =
+                    await SurvivorAPI.healthCheck();
+
+                const elapsed =
+                    Math.round(
+                        performance.now() - startTime
+                    );
+
+                status.className = "status online";
+
+                status.textContent =
+                    "API CONNECTION SUCCESSFUL";
+
+                output.textContent = JSON.stringify(
+                    {
+                        ...result,
+                        responseTimeMs: elapsed
+                    },
+                    null,
+                    2
+                );
+
+            } catch (error) {
+
+                status.className = "status offline";
+
+                status.textContent =
+                    "API CONNECTION FAILED";
+
+                output.textContent = JSON.stringify(
+                    {
+                        success: false,
+                        message: error.message
+                    },
+                    null,
+                    2
+                );
+
+            } finally {
+
+                button.disabled = false;
+
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>
+
