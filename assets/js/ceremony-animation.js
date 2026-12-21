@@ -3,75 +3,179 @@
 
 /* ==========================================
    ODYSSEY SURVIVOR
-   Cinematic Animation Engine
-   Version 0.1.0
+   Soundtrack Synchronized Animation Engine
+   Version 0.2.0
 ========================================== */
 
 const CeremonyAnimation = (() => {
 
     const TIMING = Object.freeze({
 
-        opening: 5000,
-        contestant: 2500,
-        selection: 750,
-        reveal: 1500,
-        placement: 2000,
-        finale: 5000,
-        roulette: 90
+        duration: 88.800,
+
+        contestantStarts: Object.freeze([
+
+             5.02127,
+             7.51435,
+            10.01033,
+            12.50648,
+            15.00337,
+            17.50004,
+            19.99750,
+            22.48981,
+            24.97850,
+            27.47012,
+            29.96396,
+            32.45471,
+            34.94356,
+            37.43640,
+            39.92898,
+            42.41954,
+            44.90888,
+            47.38683,
+            49.86467,
+            52.34442,
+            54.82271,
+            57.29958,
+            59.77985,
+            62.25892,
+            64.73210,
+            67.20496,
+            69.67783,
+            72.14875,
+            74.61750,
+            77.08421
+
+        ]),
+
+        finaleStart: 79.55023,
+
+        selectionRatio: 0.30,
+
+        revealRatio: 0.50,
+
+        placementRatio: 0.80,
+
+        rouletteInterval: 0.09
 
     });
 
     let frameId = null;
     let running = false;
     let paused = false;
-    let startedAt = 0;
-    let pausedAt = 0;
+    let soundtrack = null;
     let results = [];
     let callbacks = {};
+
     let lastIndex = -1;
     let lastPhase = "";
     let lastRoulette = -1;
     let placed = 0;
 
-    function tick(now) {
+    function changePhase(phase, callback) {
+
+        if (lastPhase === phase) return;
+
+        lastPhase = phase;
+
+        callback?.();
+
+    }
+
+    function complete() {
+
+        if (!running) return;
+
+        while (placed < results.length) {
+
+            callbacks.onPlacement?.(
+                results[placed]
+            );
+
+            placed++;
+
+        }
+
+        running = false;
+        paused = false;
+
+        cancelAnimationFrame(frameId);
+
+        frameId = null;
+
+        callbacks.onComplete?.();
+
+    }
+
+    function tick() {
 
         if (!running || paused) return;
 
-        const elapsed = now - startedAt;
+        const elapsed =
+            soundtrack.currentTime;
 
-        const sequenceEnd =
-            TIMING.opening +
-            results.length * TIMING.contestant;
+        if (soundtrack.error) {
 
-        const finishTime =
-            sequenceEnd + TIMING.finale;
+            stop();
 
-        if (elapsed < TIMING.opening) {
+            callbacks.onError?.(
+                new Error("Soundtrack playback failed.")
+            );
 
-            if (lastPhase !== "opening") {
+            return;
 
-                lastPhase = "opening";
-                callbacks.onOpening?.();
+        }
+
+        if (soundtrack.ended) {
+
+            complete();
+
+            return;
+
+        }
+
+        if (
+            elapsed <
+            TIMING.contestantStarts[0]
+        ) {
+
+            changePhase(
+                "opening",
+                callbacks.onOpening
+            );
+
+        } else if (
+            elapsed < TIMING.finaleStart
+        ) {
+
+            let index =
+                TIMING.contestantStarts.length - 1;
+
+            while (
+                index > 0 &&
+                elapsed <
+                TIMING.contestantStarts[index]
+            ) {
+
+                index--;
 
             }
 
-        } else if (elapsed < sequenceEnd) {
+            const start =
+                TIMING.contestantStarts[index];
 
-            const activeTime =
-                elapsed - TIMING.opening;
+            const end =
 
-            const index = Math.floor(
-                activeTime / TIMING.contestant
-            );
+                TIMING.contestantStarts[index + 1]
+                ?? TIMING.finaleStart;
 
             const position =
-                activeTime % TIMING.contestant;
+                elapsed - start;
+
+            const progress =
+                position / (end - start);
 
             const current = results[index];
-
-            /*
-             * Catch up on any missed placements.
-             */
 
             while (placed < index) {
 
@@ -91,23 +195,29 @@ const CeremonyAnimation = (() => {
 
             }
 
-            if (position < TIMING.selection) {
+            if (
+                progress < TIMING.selectionRatio
+            ) {
 
                 const remaining =
                     results.slice(index);
 
                 const cycle = Math.floor(
-                    position / TIMING.roulette
+
+                    position /
+                    TIMING.rouletteInterval
+
                 );
 
                 if (cycle !== lastRoulette) {
 
                     lastRoulette = cycle;
 
-                    const name =
-                        remaining[
-                            cycle % remaining.length
-                        ].name;
+                    const name = remaining[
+
+                        cycle % remaining.length
+
+                    ].name;
 
                     callbacks.onRoulette?.(name);
 
@@ -116,32 +226,32 @@ const CeremonyAnimation = (() => {
                 lastPhase = "roulette";
 
             } else if (
-                position < TIMING.reveal
+                progress < TIMING.revealRatio
             ) {
 
-                if (lastPhase !== "selected") {
+                changePhase("selected", () => {
 
-                    lastPhase = "selected";
-                    callbacks.onSelected?.(current);
+                    callbacks.onSelected?.(
+                        current
+                    );
 
-                }
+                });
 
             } else if (
-                position < TIMING.placement
+                progress < TIMING.placementRatio
             ) {
 
-                if (lastPhase !== "reveal") {
+                changePhase("reveal", () => {
 
-                    lastPhase = "reveal";
-                    callbacks.onReveal?.(current);
+                    callbacks.onReveal?.(
+                        current
+                    );
 
-                }
+                });
 
             } else {
 
-                if (lastPhase !== "placement") {
-
-                    lastPhase = "placement";
+                changePhase("placement", () => {
 
                     if (placed <= index) {
 
@@ -153,7 +263,7 @@ const CeremonyAnimation = (() => {
 
                     }
 
-                }
+                });
 
             }
 
@@ -169,32 +279,27 @@ const CeremonyAnimation = (() => {
 
             }
 
-            if (lastPhase !== "finale") {
-
-                lastPhase = "finale";
-                callbacks.onFinale?.();
-
-            }
-
-            if (elapsed >= finishTime) {
-
-                running = false;
-                paused = false;
-                frameId = null;
-
-                callbacks.onComplete?.();
-
-                return;
-
-            }
+            changePhase(
+                "finale",
+                callbacks.onFinale
+            );
 
         }
 
-        frameId = requestAnimationFrame(tick);
+        if (running && !paused) {
+
+            frameId =
+                requestAnimationFrame(tick);
+
+        }
 
     }
 
-    function start(assignments, handlers) {
+    function start(
+        assignments,
+        handlers,
+        audioElement
+    ) {
 
         if (running) {
 
@@ -204,7 +309,35 @@ const CeremonyAnimation = (() => {
 
         }
 
+        if (
+            assignments.length !==
+            TIMING.contestantStarts.length
+        ) {
+
+            throw new Error(
+                "Assignment count does not match timing map."
+            );
+
+        }
+
+        if (
+            !audioElement ||
+            !Number.isFinite(audioElement.duration) ||
+            Math.abs(
+                audioElement.duration - TIMING.duration
+            ) > 0.25
+        ) {
+
+            throw new Error(
+                "Soundtrack duration does not match timing map."
+            );
+
+        }
+
+        soundtrack = audioElement;
+
         results = [...assignments];
+
         callbacks = handlers;
 
         lastIndex = -1;
@@ -215,9 +348,8 @@ const CeremonyAnimation = (() => {
         running = true;
         paused = false;
 
-        startedAt = performance.now();
-
-        frameId = requestAnimationFrame(tick);
+        frameId =
+            requestAnimationFrame(tick);
 
     }
 
@@ -226,7 +358,8 @@ const CeremonyAnimation = (() => {
         if (!running || paused) return;
 
         paused = true;
-        pausedAt = performance.now();
+
+        soundtrack.pause();
 
         cancelAnimationFrame(frameId);
 
@@ -234,22 +367,32 @@ const CeremonyAnimation = (() => {
 
     }
 
-    function resume() {
+    async function resume() {
 
         if (!running || !paused) return;
 
-        startedAt +=
-            performance.now() - pausedAt;
+        await soundtrack.play();
+
+        if (!running || document.hidden) {
+
+            soundtrack.pause();
+
+            return;
+
+        }
 
         paused = false;
 
-        frameId = requestAnimationFrame(tick);
+        frameId =
+            requestAnimationFrame(tick);
 
     }
 
     function stop() {
 
         cancelAnimationFrame(frameId);
+
+        soundtrack?.pause();
 
         frameId = null;
         running = false;
@@ -263,6 +406,8 @@ const CeremonyAnimation = (() => {
         pause,
         resume,
         stop,
+
+        timing: TIMING,
 
         isRunning: () => running,
 
