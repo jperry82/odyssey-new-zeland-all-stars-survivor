@@ -1,0 +1,25 @@
+/* Initial tribe selection — host results controls. Existing cinematic CSS is unchanged. */
+.results-panel {
+    margin-top: 24px;
+    border-top: 1px solid rgba(212,180,119,.32);
+    padding-top: 20px;
+}
+.results-panel[hidden], .results-preview[hidden], #clipboardFallback[hidden] { display: none !important; }
+.results-panel h3 { margin: 0 0 12px; color: #e6d2a0; font-size: 1.22rem; }
+.results-panel p { margin: 8px 0 16px; line-height: 1.5; color: #d8dacd; }
+.results-panel .button-grid { margin-bottom: 14px; }
+.results-panel .button-grid button { min-height: 46px; }
+.results-panel details { margin: 12px 0; }
+.results-panel summary { cursor: pointer; color: #e6d2a0; font-weight: 600; }
+.results-table-wrap { overflow: auto; max-height: 340px; margin-top: 10px; border: 1px solid #536450; border-radius: 6px; }
+.results-panel table { width: 100%; border-collapse: collapse; color: #e5e9dc; font-size: .95rem; }
+.results-panel th, .results-panel td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #38483a; }
+.results-panel th { position: sticky; top: 0; background: #243428; }
+.results-panel tbody tr:nth-child(even) { background: #ffffff08; }
+.results-panel .result-message { min-height: 1.5em; font-weight: 600; }
+#clipboardFallback { width: 100%; box-sizing: border-box; color: #fff; background: #102019; padding: 10px; border: 1px solid #ab9767; }
+.backup-controls { margin-top: 24px; padding-top: 18px; border-top: 1px solid #bca06455; }
+.backup-controls p { color: #d8dacd; line-height: 1.5; }
+
+.fullscreen-option { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: #e6d2a0; font-size: .95rem; cursor: pointer; }
+.fullscreen-option input { accent-color: #bca064; width: 18px; height: 18px; }
