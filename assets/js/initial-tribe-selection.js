@@ -169,6 +169,7 @@ function initializeTribePanels() {
    HOST CONTROL MANAGEMENT
 ========================================== */
 
+
 function updateControls() {
 
     const completed =
@@ -177,20 +178,38 @@ function updateControls() {
     const validated =
         ceremonyState === "validated";
 
-    rosterInput.disabled = completed;
+    const active =
+        CeremonyAnimation.isRunning();
+
+    const paused =
+        CeremonyAnimation.isPaused();
+
+    rosterInput.disabled =
+        completed || active;
 
     validateButton.disabled =
         completed ||
+        active ||
         rosterInput.value.trim() === "";
 
     startButton.disabled =
-        !validated || !storageAvailable;
+        active ||
+        !validated ||
+        !storageAvailable;
 
     resetButton.disabled =
-        !completed &&
-        rosterInput.value.trim() === "";
+        active ||
+        (
+            !completed &&
+            rosterInput.value.trim() === ""
+        );
 
-    pauseButton.disabled = true;
+    pauseButton.disabled = !active;
+
+    pauseButton.textContent =
+        paused
+            ? "Resume Ceremony"
+            : "Pause Ceremony";
 
     effectsButton.disabled = true;
 
@@ -553,6 +572,275 @@ function renderAssignments() {
 
 }
 
+
+/* ==========================================
+   CINEMATIC PRESENTATION CONTROLLER
+========================================== */
+
+const TRIBE_COLORS = Object.freeze({
+
+    kararea: "#A5E45D",
+    whai: "#F5F57A",
+    puru: "#F39764"
+
+});
+
+function clearVisualEffects() {
+
+    presentation.classList.remove(
+
+        "is-opening",
+        "is-roulette",
+        "is-selected",
+        "is-reveal",
+        "is-finale"
+
+    );
+
+    document.querySelectorAll(
+        ".tribe-card"
+    ).forEach(card => {
+
+        card.classList.remove(
+
+            "anticipating",
+            "highlight",
+            "reveal-impact"
+
+        );
+
+    });
+
+}
+
+function placeContestant(entry) {
+
+    const roster = document.getElementById(
+        `roster-${entry.tribe}`
+    );
+
+    const count = document.getElementById(
+        `count-${entry.tribe}`
+    );
+
+    const currentCount =
+        Number(count.textContent);
+
+    const slot =
+        roster.children[currentCount];
+
+    if (!slot) return;
+
+    slot.classList.remove("empty-slot");
+
+    slot.classList.add("new-member");
+
+    slot.textContent =
+
+        `${String(currentCount + 1).padStart(2, "0")} ` +
+        entry.name;
+
+    count.textContent =
+        String(currentCount + 1);
+
+    const total =
+        Number(assignedCount.textContent) + 1;
+
+    assignedCount.textContent =
+        String(total);
+
+    ceremonyProgress.style.width =
+
+        `${
+            total /
+            CEREMONY_CONFIG.totalContestants *
+            100
+        }%`;
+
+}
+
+function beginCinematicCeremony() {
+
+    initializeTribePanels();
+
+    clearVisualEffects();
+
+    presentation.classList.remove(
+        "is-paused"
+    );
+
+    CeremonyAnimation.start(assignments, {
+
+        onOpening() {
+
+            clearVisualEffects();
+
+            presentation.classList.add(
+                "is-opening"
+            );
+
+            revealLabel.textContent =
+                "THE TIME HAS COME";
+
+            contestantName.textContent =
+                "THE CHOOSING";
+
+            assignmentText.textContent =
+                "30 castaways. Three tribes. One Survivor.";
+
+            setStatus(
+                "CEREMONY IN PROGRESS",
+                "#d4b477"
+            );
+
+        },
+
+        onRoulette(name) {
+
+            clearVisualEffects();
+
+            presentation.classList.add(
+                "is-roulette"
+            );
+
+            revealLabel.textContent =
+                "SELECTING CASTAWAY";
+
+            contestantName.textContent =
+                name;
+
+            assignmentText.textContent =
+                "Who will be chosen next?";
+
+        },
+
+        onSelected(entry) {
+
+            clearVisualEffects();
+
+            presentation.classList.add(
+                "is-selected"
+            );
+
+            revealLabel.textContent =
+                "CASTAWAY SELECTED";
+
+            contestantName.textContent =
+                entry.name;
+
+            assignmentText.textContent =
+                "The tribes await...";
+
+            CEREMONY_CONFIG.tribes.forEach(
+                tribe => {
+
+                    const count =
+                        Number(
+                            document.getElementById(
+                                `count-${tribe}`
+                            ).textContent
+                        );
+
+                    if (
+                        count <
+                        CEREMONY_CONFIG.tribeCapacity
+                    ) {
+
+                        document.getElementById(
+                            `tribe-${tribe}`
+                        ).classList.add(
+                            "anticipating"
+                        );
+
+                    }
+
+                }
+            );
+
+        },
+
+        onReveal(entry) {
+
+            clearVisualEffects();
+
+            presentation.style.setProperty(
+
+                "--reveal-color",
+
+                TRIBE_COLORS[entry.tribe]
+
+            );
+
+            presentation.classList.add(
+                "is-reveal"
+            );
+
+            revealLabel.textContent =
+                "YOUR TRIBE IS";
+
+            contestantName.textContent =
+                entry.name;
+
+            assignmentText.textContent =
+                entry.tribe.toUpperCase();
+
+            document.getElementById(
+                `tribe-${entry.tribe}`
+            ).classList.add(
+
+                "highlight",
+                "reveal-impact"
+
+            );
+
+        },
+
+        onPlacement(entry) {
+
+            placeContestant(entry);
+
+        },
+
+        onFinale() {
+
+            clearVisualEffects();
+
+            presentation.classList.add(
+                "is-finale"
+            );
+
+            revealLabel.textContent =
+                "THE TRIBES HAVE BEEN CHOSEN";
+
+            contestantName.textContent =
+                "CEREMONY COMPLETE";
+
+            assignmentText.textContent =
+                "Your Survivor journey begins now.";
+
+        },
+
+        onComplete() {
+
+            clearVisualEffects();
+
+            presentation.classList.remove(
+                "is-paused"
+            );
+
+            renderAssignments();
+
+            updateControls();
+
+        }
+
+    });
+
+    updateControls();
+
+}
+
+
 /* ==========================================
    START CEREMONY
 ========================================== */
@@ -673,11 +961,11 @@ function startCeremony() {
 
         }
 
-        renderAssignments();
+        beginCinematicCeremony();
 
         console.log(
-            "Ceremony completed successfully."
-        );
+            "Cinematic ceremony started."
+         );
 
         console.table(assignments);
 
@@ -1047,6 +1335,141 @@ if (audio.readyState >= 1) {
 
 }
 
+
+/* ==========================================
+   PAUSE AND RESUME CONTROLS
+========================================== */
+
+function toggleCeremonyPause() {
+
+    if (!CeremonyAnimation.isRunning()) {
+
+        return;
+
+    }
+
+    if (CeremonyAnimation.isPaused()) {
+
+        CeremonyAnimation.resume();
+
+        presentation.classList.remove(
+            "is-paused"
+        );
+
+        setStatus(
+
+            "CEREMONY IN PROGRESS",
+
+            "#d4b477"
+
+        );
+
+    } else {
+
+        CeremonyAnimation.pause();
+
+        presentation.classList.add(
+            "is-paused"
+        );
+
+        setStatus(
+
+            "CEREMONY PAUSED",
+
+            "#f39764"
+
+        );
+
+    }
+
+    updateControls();
+
+}
+
+pauseButton.addEventListener(
+
+    "click",
+
+    toggleCeremonyPause
+
+);
+
+/*
+ * Spacebar allows pause and resume
+ * while recording in fullscreen.
+ */
+
+document.addEventListener("keydown", event => {
+
+    if (
+
+        event.code !== "Space" ||
+
+        event.repeat ||
+
+        !CeremonyAnimation.isRunning()
+
+    ) {
+
+        return;
+
+    }
+
+    const target = event.target;
+
+    if (
+
+        target instanceof HTMLElement &&
+
+        (
+
+            target.matches(
+                "input, textarea, button, select, a"
+            ) ||
+
+            target.isContentEditable
+
+        )
+
+    ) {
+
+        return;
+
+    }
+
+    event.preventDefault();
+
+    toggleCeremonyPause();
+
+});
+
+/*
+ * Prevent contestants from being skipped
+ * when the host switches browser tabs.
+ */
+
+document.addEventListener(
+    "visibilitychange",
+    () => {
+
+        if (
+
+            document.hidden &&
+
+            CeremonyAnimation.isRunning() &&
+
+            !CeremonyAnimation.isPaused()
+
+        ) {
+
+            toggleCeremonyPause();
+
+        }
+
+    }
+);
+
+
 /* ==========================================
    BUTTON EVENT LISTENERS
 ========================================== */
@@ -1080,8 +1503,8 @@ console.log(
     "Odyssey Survivor Ceremony Interface"
 );
 
-console.log("Version 0.2.0");
+console.log("Version 0.3.0");
 
 console.log(
-    "Stage 2.5: Randomization engine integrated."
+    "Stage 2.6: Cinematic animation engine integrated."
 );
