@@ -989,3 +989,265 @@ button:disabled {
     transform: scale(1.05);
 
 }
+
+
+/* ==========================================
+   STAGE 2.6
+   CINEMATIC CEREMONY EFFECTS
+========================================== */
+
+.reveal-area {
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+
+}
+
+/* Contestant roulette */
+
+.presentation.is-roulette #contestantName {
+
+    color: #d4b477;
+
+    animation: rouletteFlicker 0.18s
+        ease-in-out infinite alternate;
+
+}
+
+@keyframes rouletteFlicker {
+
+    from {
+        opacity: 0.55;
+        transform: scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1.02);
+    }
+
+}
+
+/* Selected contestant */
+
+.presentation.is-selected #contestantName {
+
+    color: #ffffff;
+
+    animation: contestantLock 0.35s ease-out;
+
+}
+
+@keyframes contestantLock {
+
+    from {
+        transform: scale(1.18);
+        opacity: 0.4;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+}
+
+/* Eligible tribe anticipation */
+
+.tribe-card.anticipating {
+
+    animation: tribeAnticipation
+        0.4s ease-in-out infinite alternate;
+
+}
+
+@keyframes tribeAnticipation {
+
+    from {
+
+        box-shadow:
+            0 0 8px var(--tribe-color);
+
+    }
+
+    to {
+
+        box-shadow:
+            0 0 35px var(--tribe-accent),
+            inset 0 0 20px var(--tribe-color);
+
+    }
+
+}
+
+/* Tribe reveal */
+
+.presentation.is-reveal .reveal-area {
+
+    border-color: var(--reveal-color);
+
+    box-shadow:
+        0 0 35px var(--reveal-color),
+        inset 0 0 15px var(--reveal-color);
+
+}
+
+.presentation.is-reveal #assignmentText {
+
+    color: var(--reveal-color);
+
+    font-weight: 800;
+
+    letter-spacing: 0.15cqw;
+
+    text-shadow:
+        0 0 12px var(--reveal-color);
+
+}
+
+.tribe-card.reveal-impact {
+
+    animation: tribeImpact 0.5s ease-out;
+
+}
+
+@keyframes tribeImpact {
+
+    0% {
+
+        transform: scale(0.98);
+        filter: brightness(1);
+
+    }
+
+    35% {
+
+        transform: scale(1.025);
+        filter: brightness(1.45);
+
+    }
+
+    100% {
+
+        transform: scale(1.015);
+        filter: brightness(1);
+
+    }
+
+}
+
+/* Contestant roster placement */
+
+.tribe-roster li.new-member {
+
+    animation: memberArrival 0.45s ease-out;
+
+}
+
+@keyframes memberArrival {
+
+    from {
+
+        opacity: 0;
+        transform: translateX(-15px);
+        background: var(--tribe-color);
+
+    }
+
+    to {
+
+        opacity: 1;
+        transform: translateX(0);
+        background: rgba(0, 0, 0, 0.55);
+
+    }
+
+}
+
+/* Progress animation */
+
+.progress-fill {
+
+    transition: width 0.4s ease;
+
+}
+
+/* Opening and finale */
+
+.presentation.is-opening .reveal-area,
+.presentation.is-finale .reveal-area {
+
+    animation: ceremonyGlow
+        1.8s ease-in-out infinite alternate;
+
+}
+
+@keyframes ceremonyGlow {
+
+    from {
+
+        box-shadow:
+            0 0 8px #d4b47744;
+
+    }
+
+    to {
+
+        box-shadow:
+            0 0 40px #d4b47788;
+
+    }
+
+}
+
+.presentation.is-finale .tribe-card {
+
+    animation: tribeCelebration
+        1.6s ease-in-out infinite alternate;
+
+}
+
+@keyframes tribeCelebration {
+
+    from {
+
+        box-shadow:
+            0 0 12px var(--tribe-color);
+
+    }
+
+    to {
+
+        box-shadow:
+            0 0 30px var(--tribe-accent);
+
+    }
+
+}
+
+/* Pause presentation animations */
+
+.presentation.is-paused,
+.presentation.is-paused * {
+
+    animation-play-state: paused !important;
+
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .presentation *,
+    .presentation *::before,
+    .presentation *::after {
+
+        animation: none !important;
+        transition: none !important;
+
+    }
+
+}
+
