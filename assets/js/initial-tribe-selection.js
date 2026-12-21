@@ -1,11 +1,19 @@
 
 "use strict";
 
-/* ==========================================
+/* ==================================================
    ODYSSEY SURVIVOR
-   Initial Tribe Selection Controller
-   Version 0.2.0
-========================================== */
+   NEW ZEALAND — ALL STARS
+
+   Initial Tribe Selection Ceremony
+   Version 0.4.0
+   Stage 2.7 — Audio Synchronization
+================================================== */
+
+
+/* ==================================================
+   CEREMONY CONFIGURATION
+================================================== */
 
 const CEREMONY_CONFIG = Object.freeze({
 
@@ -24,9 +32,21 @@ const CEREMONY_CONFIG = Object.freeze({
 
 });
 
-/* ==========================================
-   INTERFACE ELEMENTS
-========================================== */
+
+const TRIBE_COLORS = Object.freeze({
+
+    kararea: "#A5E45D",
+
+    whai: "#F5F57A",
+
+    puru: "#F39764"
+
+});
+
+
+/* ==================================================
+   DOM ELEMENTS
+================================================== */
 
 const presentation =
     document.getElementById("presentation");
@@ -85,9 +105,10 @@ const assignedCount =
 const ceremonyProgress =
     document.getElementById("ceremonyProgress");
 
-/* ==========================================
+
+/* ==================================================
    CEREMONY STATE
-========================================== */
+================================================== */
 
 let validatedRoster = [];
 
@@ -99,9 +120,14 @@ let completedAt = null;
 
 let storageAvailable = true;
 
-/* ==========================================
-   STATUS MANAGEMENT
-========================================== */
+let pauseTransition = false;
+
+let startupInProgress = false;
+
+
+/* ==================================================
+   STATUS AND FEEDBACK
+================================================== */
 
 function setStatus(message, color = "") {
 
@@ -111,6 +137,7 @@ function setStatus(message, color = "") {
 
 }
 
+
 function setFeedback(message, color = "") {
 
     rosterFeedback.textContent = message;
@@ -119,21 +146,24 @@ function setFeedback(message, color = "") {
 
 }
 
-/* ==========================================
-   TRIBE PANEL INITIALIZATION
-========================================== */
+
+/* ==================================================
+   INITIALIZE TRIBE PANELS
+================================================== */
 
 function initializeTribePanels() {
 
     CEREMONY_CONFIG.tribes.forEach(tribe => {
 
-        const roster = document.getElementById(
-            `roster-${tribe}`
-        );
+        const roster =
+            document.getElementById(
+                `roster-${tribe}`
+            );
 
-        const count = document.getElementById(
-            `count-${tribe}`
-        );
+        const count =
+            document.getElementById(
+                `count-${tribe}`
+            );
 
         roster.replaceChildren();
 
@@ -165,10 +195,10 @@ function initializeTribePanels() {
 
 }
 
-/* ==========================================
-   HOST CONTROL MANAGEMENT
-========================================== */
 
+/* ==================================================
+   HOST CONTROL MANAGEMENT
+================================================== */
 
 function updateControls() {
 
@@ -184,34 +214,47 @@ function updateControls() {
     const paused =
         CeremonyAnimation.isPaused();
 
+    const busy =
+        active || startupInProgress;
+
     rosterInput.disabled =
-        completed || active;
+        completed || busy;
 
     validateButton.disabled =
+
         completed ||
-        active ||
+        busy ||
         rosterInput.value.trim() === "";
 
     startButton.disabled =
-        active ||
+
+        busy ||
         !validated ||
         !storageAvailable;
 
     resetButton.disabled =
-        active ||
+
+        busy ||
         (
             !completed &&
             rosterInput.value.trim() === ""
         );
 
-    pauseButton.disabled = !active;
+    pauseButton.disabled =
+
+        !active ||
+        pauseTransition ||
+        startupInProgress;
 
     pauseButton.textContent =
+
         paused
             ? "Resume Ceremony"
             : "Pause Ceremony";
 
-    effectsButton.disabled = true;
+    musicButton.disabled = false;
+
+    effectsButton.disabled = false;
 
     copyButton.disabled = true;
 
@@ -219,9 +262,10 @@ function updateControls() {
 
 }
 
-/* ==========================================
+
+/* ==================================================
    LOCAL STORAGE
-========================================== */
+================================================== */
 
 function saveCeremony() {
 
@@ -245,7 +289,10 @@ function saveCeremony() {
 
             completedAt,
 
-            musicMuted: audio.muted
+            musicMuted: audio.muted,
+
+            effectsEnabled:
+                CeremonyAudio.isEnabled()
 
         };
 
@@ -264,8 +311,11 @@ function saveCeremony() {
         storageAvailable = false;
 
         console.error(
+
             "Unable to save ceremony:",
+
             error
+
         );
 
         return false;
@@ -274,9 +324,10 @@ function saveCeremony() {
 
 }
 
-/* ==========================================
-   SAVED RESULT VALIDATION
-========================================== */
+
+/* ==================================================
+   ASSIGNMENT INTEGRITY VALIDATION
+================================================== */
 
 function validateSavedAssignments(
     savedAssignments,
@@ -284,9 +335,12 @@ function validateSavedAssignments(
 ) {
 
     if (
+
         !Array.isArray(savedAssignments) ||
+
         savedAssignments.length !==
             CEREMONY_CONFIG.totalContestants
+
     ) {
 
         return false;
@@ -297,12 +351,22 @@ function validateSavedAssignments(
         savedAssignments.every((entry, index) =>
 
             entry &&
+
             typeof entry.name === "string" &&
-            Number.isInteger(entry.originalIndex) &&
+
+            Number.isInteger(
+                entry.originalIndex
+            ) &&
+
             entry.originalIndex >= 0 &&
+
             entry.originalIndex < names.length &&
-            entry.name === names[entry.originalIndex] &&
+
+            entry.name ===
+                names[entry.originalIndex] &&
+
             entry.revealOrder === index + 1 &&
+
             CEREMONY_CONFIG.tribes.includes(
                 entry.tribe
             )
@@ -324,8 +388,10 @@ function validateSavedAssignments(
     );
 
     if (
+
         uniqueContestants.size !==
         CEREMONY_CONFIG.totalContestants
+
     ) {
 
         return false;
@@ -333,24 +399,36 @@ function validateSavedAssignments(
     }
 
     return CEREMONY_CONFIG.tribes.every(
+
         tribe =>
 
             savedAssignments.filter(
+
                 entry => entry.tribe === tribe
+
             ).length ===
-            CEREMONY_CONFIG.tribeCapacity
+                CEREMONY_CONFIG.tribeCapacity
 
     );
 
 }
 
-/* ==========================================
+
+/* ==================================================
    ROSTER VALIDATION
-========================================== */
+================================================== */
 
 function validateContestants() {
 
-    if (ceremonyState === "completed") {
+    if (
+
+        ceremonyState === "completed" ||
+
+        startupInProgress ||
+
+        CeremonyAnimation.isRunning()
+
+    ) {
 
         return;
 
@@ -380,8 +458,11 @@ function validateContestants() {
         );
 
         setStatus(
+
             "INVALID ROSTER",
+
             "#f39764"
+
         );
 
         saveCeremony();
@@ -392,7 +473,9 @@ function validateContestants() {
 
     }
 
-    validatedRoster = [...validation.names];
+    validatedRoster = [
+        ...validation.names
+    ];
 
     ceremonyState = "validated";
 
@@ -406,15 +489,21 @@ function validateContestants() {
     );
 
     setStatus(
+
         "READY",
+
         "#a5e45d"
+
     );
 
     if (!saveCeremony()) {
 
         setStatus(
+
             "STORAGE ERROR",
+
             "#f39764"
+
         );
 
         setFeedback(
@@ -432,13 +521,22 @@ function validateContestants() {
 
 }
 
-/* ==========================================
+
+/* ==================================================
    ROSTER INPUT MONITORING
-========================================== */
+================================================== */
 
 rosterInput.addEventListener("input", () => {
 
-    if (ceremonyState === "completed") {
+    if (
+
+        ceremonyState === "completed" ||
+
+        startupInProgress ||
+
+        CeremonyAnimation.isRunning()
+
+    ) {
 
         return;
 
@@ -461,15 +559,19 @@ rosterInput.addEventListener("input", () => {
     let color = "";
 
     if (
+
         count ===
         CEREMONY_CONFIG.totalContestants
+
     ) {
 
         color = "#a5e45d";
 
     } else if (
+
         count >
         CEREMONY_CONFIG.totalContestants
+
     ) {
 
         color = "#f39764";
@@ -494,37 +596,90 @@ rosterInput.addEventListener("input", () => {
 
 });
 
-/* ==========================================
+
+/* ==================================================
+   CLEAR CINEMATIC VISUAL EFFECTS
+================================================== */
+
+function clearVisualEffects() {
+
+    presentation.classList.remove(
+
+        "is-opening",
+
+        "is-roulette",
+
+        "is-selected",
+
+        "is-reveal",
+
+        "is-finale"
+
+    );
+
+    document.querySelectorAll(
+
+        ".tribe-card"
+
+    ).forEach(card => {
+
+        card.classList.remove(
+
+            "anticipating",
+
+            "highlight",
+
+            "reveal-impact"
+
+        );
+
+    });
+
+}
+
+
+/* ==================================================
    RENDER COMPLETED ASSIGNMENTS
-========================================== */
+================================================== */
 
 function renderAssignments() {
+
+    clearVisualEffects();
 
     initializeTribePanels();
 
     CEREMONY_CONFIG.tribes.forEach(tribe => {
 
-        const members = assignments.filter(
-            entry => entry.tribe === tribe
-        );
+        const members =
+            assignments.filter(
 
-        const roster = document.getElementById(
-            `roster-${tribe}`
-        );
+                entry => entry.tribe === tribe
 
-        const count = document.getElementById(
-            `count-${tribe}`
-        );
+            );
+
+        const roster =
+            document.getElementById(
+                `roster-${tribe}`
+            );
+
+        const count =
+            document.getElementById(
+                `count-${tribe}`
+            );
 
         members.forEach((member, index) => {
 
-            const slot = roster.children[index];
+            const slot =
+                roster.children[index];
 
-            slot.classList.remove("empty-slot");
+            slot.classList.remove(
+                "empty-slot"
+            );
 
             slot.textContent =
 
                 `${String(index + 1).padStart(2, "0")} ` +
+
                 member.name;
 
         });
@@ -555,8 +710,11 @@ function renderAssignments() {
         "30 castaways. Three tribes. One Survivor.";
 
     setStatus(
+
         "COMPLETE",
+
         "#a5e45d"
+
     );
 
     setFeedback(
@@ -573,55 +731,21 @@ function renderAssignments() {
 }
 
 
-/* ==========================================
-   CINEMATIC PRESENTATION CONTROLLER
-========================================== */
-
-const TRIBE_COLORS = Object.freeze({
-
-    kararea: "#A5E45D",
-    whai: "#F5F57A",
-    puru: "#F39764"
-
-});
-
-function clearVisualEffects() {
-
-    presentation.classList.remove(
-
-        "is-opening",
-        "is-roulette",
-        "is-selected",
-        "is-reveal",
-        "is-finale"
-
-    );
-
-    document.querySelectorAll(
-        ".tribe-card"
-    ).forEach(card => {
-
-        card.classList.remove(
-
-            "anticipating",
-            "highlight",
-            "reveal-impact"
-
-        );
-
-    });
-
-}
+/* ==================================================
+   INDIVIDUAL CONTESTANT PLACEMENT
+================================================== */
 
 function placeContestant(entry) {
 
-    const roster = document.getElementById(
-        `roster-${entry.tribe}`
-    );
+    const roster =
+        document.getElementById(
+            `roster-${entry.tribe}`
+        );
 
-    const count = document.getElementById(
-        `count-${entry.tribe}`
-    );
+    const count =
+        document.getElementById(
+            `count-${entry.tribe}`
+        );
 
     const currentCount =
         Number(count.textContent);
@@ -629,21 +753,31 @@ function placeContestant(entry) {
     const slot =
         roster.children[currentCount];
 
-    if (!slot) return;
+    if (!slot) {
 
-    slot.classList.remove("empty-slot");
+        return;
 
-    slot.classList.add("new-member");
+    }
+
+    slot.classList.remove(
+        "empty-slot"
+    );
+
+    slot.classList.add(
+        "new-member"
+    );
 
     slot.textContent =
 
         `${String(currentCount + 1).padStart(2, "0")} ` +
+
         entry.name;
 
     count.textContent =
         String(currentCount + 1);
 
     const total =
+
         Number(assignedCount.textContent) + 1;
 
     assignedCount.textContent =
@@ -659,6 +793,11 @@ function placeContestant(entry) {
 
 }
 
+
+/* ==================================================
+   CINEMATIC PRESENTATION CONTROLLER
+================================================== */
+
 function beginCinematicCeremony() {
 
     initializeTribePanels();
@@ -670,6 +809,11 @@ function beginCinematicCeremony() {
     );
 
     CeremonyAnimation.start(assignments, {
+
+
+        /* ------------------------------------------
+           OPENING SEQUENCE
+        ------------------------------------------ */
 
         onOpening() {
 
@@ -689,13 +833,23 @@ function beginCinematicCeremony() {
                 "30 castaways. Three tribes. One Survivor.";
 
             setStatus(
+
                 "CEREMONY IN PROGRESS",
+
                 "#d4b477"
+
             );
 
         },
 
+
+        /* ------------------------------------------
+           CONTESTANT ROULETTE
+        ------------------------------------------ */
+
         onRoulette(name) {
+
+            CeremonyAudio.roulette();
 
             clearVisualEffects();
 
@@ -714,7 +868,14 @@ function beginCinematicCeremony() {
 
         },
 
+
+        /* ------------------------------------------
+           CONTESTANT SELECTED
+        ------------------------------------------ */
+
         onSelected(entry) {
+
+            CeremonyAudio.selected();
 
             clearVisualEffects();
 
@@ -732,34 +893,52 @@ function beginCinematicCeremony() {
                 "The tribes await...";
 
             CEREMONY_CONFIG.tribes.forEach(
+
                 tribe => {
 
-                    const count =
-                        Number(
-                            document.getElementById(
-                                `count-${tribe}`
-                            ).textContent
-                        );
+                    const count = Number(
+
+                        document.getElementById(
+
+                            `count-${tribe}`
+
+                        ).textContent
+
+                    );
 
                     if (
+
                         count <
                         CEREMONY_CONFIG.tribeCapacity
+
                     ) {
 
                         document.getElementById(
+
                             `tribe-${tribe}`
+
                         ).classList.add(
+
                             "anticipating"
+
                         );
 
                     }
 
                 }
+
             );
 
         },
 
+
+        /* ------------------------------------------
+           TRIBE REVEAL
+        ------------------------------------------ */
+
         onReveal(entry) {
+
+            CeremonyAudio.reveal();
 
             clearVisualEffects();
 
@@ -785,23 +964,40 @@ function beginCinematicCeremony() {
                 entry.tribe.toUpperCase();
 
             document.getElementById(
+
                 `tribe-${entry.tribe}`
+
             ).classList.add(
 
                 "highlight",
+
                 "reveal-impact"
 
             );
 
         },
 
+
+        /* ------------------------------------------
+           ROSTER PLACEMENT
+        ------------------------------------------ */
+
         onPlacement(entry) {
+
+            CeremonyAudio.placement();
 
             placeContestant(entry);
 
         },
 
+
+        /* ------------------------------------------
+           FINAL CELEBRATION
+        ------------------------------------------ */
+
         onFinale() {
+
+            CeremonyAudio.finale();
 
             clearVisualEffects();
 
@@ -820,7 +1016,74 @@ function beginCinematicCeremony() {
 
         },
 
+
+        /* ------------------------------------------
+           CEREMONY COMPLETE
+        ------------------------------------------ */
+
         onComplete() {
+
+            CeremonyAudio.stopAll();
+
+            audio.pause();
+
+            clearVisualEffects();
+
+            presentation.classList.remove(
+                "is-paused"
+            );
+
+            ceremonyState = "completed";
+
+            completedAt =
+                new Date().toISOString();
+
+            const saved = saveCeremony();
+
+            renderAssignments();
+
+            if (!saved) {
+
+                setStatus(
+
+                    "COMPLETE — STORAGE WARNING",
+
+                    "#f39764"
+
+                );
+
+                setFeedback(
+
+                    "Assignments are displayed, but " +
+                    "the final storage update failed. " +
+                    "Preserve the results before closing.",
+
+                    "#f39764"
+
+                );
+
+            }
+
+            updateControls();
+
+            console.log(
+                "Ceremony completed successfully."
+            );
+
+            console.table(assignments);
+
+        },
+
+
+        /* ------------------------------------------
+           SOUNDTRACK ERROR
+        ------------------------------------------ */
+
+        onError(error) {
+
+            CeremonyAudio.stopAll();
+
+            audio.pause();
 
             clearVisualEffects();
 
@@ -830,26 +1093,51 @@ function beginCinematicCeremony() {
 
             renderAssignments();
 
+            setStatus(
+
+                "AUDIO ERROR — RESULTS SAVED",
+
+                "#f39764"
+
+            );
+
+            setFeedback(
+
+                error.message +
+
+                " Original assignments have been preserved.",
+
+                "#f39764"
+
+            );
+
             updateControls();
 
         }
 
-    });
+    }, audio);
 
     updateControls();
 
 }
 
 
-/* ==========================================
+/* ==================================================
    START CEREMONY
-========================================== */
+================================================== */
 
-function startCeremony() {
+async function startCeremony() {
 
     if (
+
         ceremonyState !== "validated" ||
-        !storageAvailable
+
+        !storageAvailable ||
+
+        startupInProgress ||
+
+        CeremonyAnimation.isRunning()
+
     ) {
 
         return;
@@ -866,9 +1154,12 @@ function startCeremony() {
         );
 
     if (
+
         !validation.valid ||
+
         JSON.stringify(validation.names) !==
         JSON.stringify(validatedRoster)
+
     ) {
 
         validateContestants();
@@ -877,6 +1168,56 @@ function startCeremony() {
 
     }
 
+
+    /* ----------------------------------------------
+       VERIFY SOUNDTRACK COMPATIBILITY
+    ---------------------------------------------- */
+
+    if (
+
+        audio.error ||
+
+        !Number.isFinite(audio.duration) ||
+
+        Math.abs(
+
+            audio.duration -
+
+            CeremonyAnimation.timing.duration
+
+        ) > 0.25 ||
+
+        audio.readyState < 2
+
+    ) {
+
+        setStatus(
+
+            "AUDIO NOT READY",
+
+            "#f39764"
+
+        );
+
+        setFeedback(
+
+            "The soundtrack is unavailable or " +
+            "does not match the timing map. " +
+            "Refresh the page and try again.",
+
+            "#f39764"
+
+        );
+
+        return;
+
+    }
+
+
+    /* ----------------------------------------------
+       HOST CONFIRMATION
+    ---------------------------------------------- */
+
     const confirmed = window.confirm(
 
         "Start the tribe selection ceremony?\n\n" +
@@ -884,8 +1225,10 @@ function startCeremony() {
         "All 30 contestants will be randomly " +
         "assigned to three tribes of 10.\n\n" +
 
-        "The results will remain saved until " +
-        "the ceremony is reset."
+        "The ceremony will run automatically " +
+        "for approximately 89 seconds.\n\n" +
+
+        "Results will remain saved until reset."
 
     );
 
@@ -895,25 +1238,24 @@ function startCeremony() {
 
     }
 
-   /*
-    * Automatically scroll to the presentation
-    * after the host confirms the ceremony.
-    */
+    startupInProgress = true;
 
-   presentation.scrollIntoView({
+    ceremonyState = "starting";
 
-       behavior: "smooth",
+    updateControls();
 
-       block: "start",
-
-       inline: "nearest"
-
-   });
+    let resultsSaved = false;
 
     try {
 
+
+        /* ------------------------------------------
+           GENERATE RANDOM ASSIGNMENTS
+        ------------------------------------------ */
+
         const tribes =
             CEREMONY_CONFIG.tribes.map(
+
                 tribe => ({
 
                     id: tribe,
@@ -922,6 +1264,7 @@ function startCeremony() {
                         CEREMONY_CONFIG.tribeCapacity
 
                 })
+
             );
 
         assignments =
@@ -933,64 +1276,224 @@ function startCeremony() {
 
             );
 
+
+        /* ------------------------------------------
+           VERIFY ASSIGNMENT INTEGRITY
+        ------------------------------------------ */
+
         if (!validateSavedAssignments(
+
             assignments,
+
             validatedRoster
+
         )) {
 
             throw new Error(
+
                 "Assignment integrity check failed."
+
             );
 
         }
+
+
+        /* ------------------------------------------
+           PRESERVE ORIGINAL RANDOMIZATION OUTCOME
+        ------------------------------------------ */
 
         ceremonyState = "completed";
 
         completedAt =
             new Date().toISOString();
 
-        /*
-         * Save results before displaying them.
-         */
-
         if (!saveCeremony()) {
 
             throw new Error(
+
                 "Unable to persist ceremony results."
+
             );
 
         }
 
+        resultsSaved = true;
+
+
+        /* ------------------------------------------
+           AUTOMATIC PRESENTATION SCROLLING
+        ------------------------------------------ */
+
+        presentation.scrollIntoView({
+
+            behavior: "smooth",
+
+            block: "start",
+
+            inline: "nearest"
+
+        });
+
+
+        /* ------------------------------------------
+           INITIALIZE OPTIONAL SOUND EFFECTS
+        ------------------------------------------ */
+
+        CeremonyAudio.initialize().catch(error => {
+
+            console.warn(
+
+                "Sound effects unavailable:",
+
+                error
+
+            );
+
+        });
+
+
+        /* ------------------------------------------
+           PREPARE SOUNDTRACK
+        ------------------------------------------ */
+
+        audio.pause();
+
+        audio.currentTime = 0;
+
+        audio.playbackRate = 1;
+
+        audio.loop = false;
+
+        setStatus(
+
+            "STARTING CEREMONY",
+
+            "#d4b477"
+
+        );
+
+
+        /* ------------------------------------------
+           BEGIN SOUNDTRACK PLAYBACK
+        ------------------------------------------ */
+
+        await audio.play();
+
+
+        /* ------------------------------------------
+           BEGIN SYNCHRONIZED ANIMATION
+        ------------------------------------------ */
+
         beginCinematicCeremony();
 
-        console.log(
-            "Cinematic ceremony started."
-         );
 
-        console.table(assignments);
+        /* ------------------------------------------
+           HANDLE INACTIVE BROWSER TAB
+        ------------------------------------------ */
+
+        if (document.hidden) {
+
+            CeremonyAnimation.pause();
+
+            CeremonyAudio.stopAll();
+
+            presentation.classList.add(
+                "is-paused"
+            );
+
+            setStatus(
+
+                "CEREMONY PAUSED",
+
+                "#f39764"
+
+            );
+
+        }
+
+        console.log(
+
+            "Soundtrack synchronized ceremony started."
+
+        );
 
     } catch (error) {
 
-        assignments = [];
+        CeremonyAnimation.stop();
 
-        completedAt = null;
+        CeremonyAudio.stopAll();
 
-        ceremonyState = "validated";
+        audio.pause();
+
+        clearVisualEffects();
+
+        presentation.classList.remove(
+            "is-paused"
+        );
 
         console.error(
-            "Ceremony failed:",
+
+            "Ceremony startup failed:",
+
             error
+
         );
 
-        setStatus(
-            "CEREMONY ERROR",
-            "#f39764"
-        );
+        if (resultsSaved) {
 
-        setFeedback(
-            error.message,
-            "#f39764"
-        );
+            ceremonyState = "completed";
+
+            renderAssignments();
+
+            setStatus(
+
+                "PLAYBACK ERROR — RESULTS SAVED",
+
+                "#f39764"
+
+            );
+
+            setFeedback(
+
+                "Playback failed. Original assignments " +
+
+                "have been preserved. Do not reset " +
+
+                "an official ceremony.",
+
+                "#f39764"
+
+            );
+
+        } else {
+
+            assignments = [];
+
+            completedAt = null;
+
+            ceremonyState = "validated";
+
+            setStatus(
+
+                "CEREMONY ERROR",
+
+                "#f39764"
+
+            );
+
+            setFeedback(
+
+                error.message,
+
+                "#f39764"
+
+            );
+
+        }
+
+    } finally {
+
+        startupInProgress = false;
 
         updateControls();
 
@@ -998,20 +1501,134 @@ function startCeremony() {
 
 }
 
-/* ==========================================
+
+/* ==================================================
+   PAUSE AND RESUME
+================================================== */
+
+async function toggleCeremonyPause() {
+
+    if (
+
+        !CeremonyAnimation.isRunning() ||
+
+        pauseTransition ||
+
+        startupInProgress
+
+    ) {
+
+        return;
+
+    }
+
+    pauseTransition = true;
+
+    updateControls();
+
+    try {
+
+        if (CeremonyAnimation.isPaused()) {
+
+            await CeremonyAnimation.resume();
+
+            if (!CeremonyAnimation.isPaused()) {
+
+                presentation.classList.remove(
+
+                    "is-paused"
+
+                );
+
+                setStatus(
+
+                    "CEREMONY IN PROGRESS",
+
+                    "#d4b477"
+
+                );
+
+            }
+
+        } else {
+
+            CeremonyAnimation.pause();
+
+            CeremonyAudio.stopAll();
+
+            presentation.classList.add(
+
+                "is-paused"
+
+            );
+
+            setStatus(
+
+                "CEREMONY PAUSED",
+
+                "#f39764"
+
+            );
+
+        }
+
+    } catch (error) {
+
+        console.error(
+
+            "Unable to resume ceremony:",
+
+            error
+
+        );
+
+        setStatus(
+
+            "RESUME FAILED — PAUSED",
+
+            "#f39764"
+
+        );
+
+    } finally {
+
+        pauseTransition = false;
+
+        updateControls();
+
+    }
+
+}
+
+
+/* ==================================================
    RESET CEREMONY
-========================================== */
+================================================== */
 
 function resetCeremony() {
+
+    if (
+
+        startupInProgress ||
+
+        CeremonyAnimation.isRunning()
+
+    ) {
+
+        return;
+
+    }
 
     const confirmed = window.confirm(
 
         "RESET CEREMONY?\n\n" +
 
-        "All existing tribe assignments will " +
-        "be permanently cleared from this browser.\n\n" +
+        "All existing tribe assignments will be " +
+
+        "permanently cleared from this browser.\n\n" +
 
         "The contestant roster will be retained " +
+
         "for revalidation."
 
     );
@@ -1025,7 +1642,9 @@ function resetCeremony() {
     try {
 
         localStorage.removeItem(
+
             CEREMONY_CONFIG.storageKey
+
         );
 
         storageAvailable = true;
@@ -1033,8 +1652,11 @@ function resetCeremony() {
     } catch (error) {
 
         console.error(
+
             "Reset failed:",
+
             error
+
         );
 
         setFeedback(
@@ -1057,9 +1679,23 @@ function resetCeremony() {
 
     ceremonyState = "standby";
 
+    pauseTransition = false;
+
+    startupInProgress = false;
+
+    CeremonyAnimation.stop();
+
+    CeremonyAudio.stopAll();
+
     audio.pause();
 
     audio.currentTime = 0;
+
+    clearVisualEffects();
+
+    presentation.classList.remove(
+        "is-paused"
+    );
 
     initializeTribePanels();
 
@@ -1077,28 +1713,52 @@ function resetCeremony() {
     setFeedback(
 
         "Ceremony reset. Validate the roster " +
+
         "before starting again.",
 
         "#a5e45d"
 
     );
 
-    saveCeremony();
+    if (!saveCeremony()) {
+
+        setStatus(
+
+            "STORAGE ERROR",
+
+            "#f39764"
+
+        );
+
+        setFeedback(
+
+            "The ceremony was reset, but the roster " +
+
+            "could not be saved.",
+
+            "#f39764"
+
+        );
+
+    }
 
     updateControls();
 
 }
 
-/* ==========================================
+
+/* ==================================================
    RESTORE SAVED CEREMONY
-========================================== */
+================================================== */
 
 function restoreCeremony() {
 
     try {
 
         const raw = localStorage.getItem(
+
             CEREMONY_CONFIG.storageKey
+
         );
 
         if (!raw) {
@@ -1110,17 +1770,28 @@ function restoreCeremony() {
         const saved = JSON.parse(raw);
 
         if (
+
             saved.version !== 1 ||
+
             typeof saved.roster !== "string"
+
         ) {
 
             throw new Error(
+
                 "Invalid saved ceremony format."
+
             );
 
         }
 
-        rosterInput.value = saved.roster;
+        rosterInput.value =
+            saved.roster;
+
+
+        /* ------------------------------------------
+           RESTORE MUSIC PREFERENCE
+        ------------------------------------------ */
 
         audio.muted =
             Boolean(saved.musicMuted);
@@ -1128,8 +1799,34 @@ function restoreCeremony() {
         musicButton.textContent =
 
             audio.muted
+
                 ? "Music: OFF"
+
                 : "Music: ON";
+
+
+        /* ------------------------------------------
+           RESTORE SOUND EFFECTS PREFERENCE
+        ------------------------------------------ */
+
+        CeremonyAudio.setEnabled(
+
+            saved.effectsEnabled !== false
+
+        );
+
+        effectsButton.textContent =
+
+            CeremonyAudio.isEnabled()
+
+                ? "Sound Effects: ON"
+
+                : "Sound Effects: OFF";
+
+
+        /* ------------------------------------------
+           RESTORE COMPLETED ASSIGNMENTS
+        ------------------------------------------ */
 
         if (saved.state === "completed") {
 
@@ -1143,15 +1840,23 @@ function restoreCeremony() {
                 );
 
             if (
+
                 !validation.valid ||
+
                 !validateSavedAssignments(
+
                     saved.assignments,
+
                     validation.names
+
                 )
+
             ) {
 
                 throw new Error(
+
                     "Saved assignment integrity check failed."
+
                 );
 
             }
@@ -1171,16 +1876,20 @@ function restoreCeremony() {
             renderAssignments();
 
             console.log(
+
                 "Saved ceremony restored."
+
             );
 
         } else {
 
-            ceremonyState = "standby";
+            ceremonyState =
+                "standby";
 
             setFeedback(
 
                 "Saved roster restored. " +
+
                 "Please validate before starting."
 
             );
@@ -1192,20 +1901,28 @@ function restoreCeremony() {
         storageAvailable = false;
 
         console.error(
+
             "Unable to restore ceremony:",
+
             error
+
         );
 
         setStatus(
+
             "STORAGE ERROR",
+
             "#f39764"
+
         );
 
         setFeedback(
 
-            "Saved ceremony data could not be " +
-            "restored. Do not start a new ceremony " +
-            "until the issue is resolved.",
+            "Saved ceremony data could not be restored. " +
+
+            "Do not start a new ceremony until " +
+
+            "the issue is resolved.",
 
             "#f39764"
 
@@ -1215,15 +1932,18 @@ function restoreCeremony() {
 
 }
 
-/* ==========================================
+
+/* ==================================================
    FULLSCREEN CONTROLS
-========================================== */
+================================================== */
 
 fullscreenButton.disabled =
     !document.fullscreenEnabled;
 
 fullscreenButton.addEventListener(
+
     "click",
+
     async () => {
 
         try {
@@ -1241,21 +1961,30 @@ fullscreenButton.addEventListener(
         } catch (error) {
 
             console.error(
+
                 "Fullscreen error:",
+
                 error
+
             );
 
             window.alert(
+
                 "Fullscreen mode is unavailable."
+
             );
 
         }
 
     }
+
 );
 
+
 document.addEventListener(
+
     "fullscreenchange",
+
     () => {
 
         fullscreenButton.textContent =
@@ -1267,32 +1996,107 @@ document.addEventListener(
                 : "Full Screen";
 
     }
+
 );
 
-/* ==========================================
+
+/* ==================================================
    MUSIC CONTROLS
-========================================== */
+================================================== */
 
-musicButton.addEventListener("click", () => {
+musicButton.addEventListener(
 
-    audio.muted = !audio.muted;
+    "click",
 
-    musicButton.textContent =
+    () => {
 
-        audio.muted
+        audio.muted =
+            !audio.muted;
 
-            ? "Music: OFF"
+        musicButton.textContent =
 
-            : "Music: ON";
+            audio.muted
 
-    saveCeremony();
+                ? "Music: OFF"
 
-});
+                : "Music: ON";
+
+        if (!startupInProgress) {
+
+            saveCeremony();
+
+        }
+
+    }
+
+);
+
+
+/* ==================================================
+   SOUND EFFECTS CONTROLS
+================================================== */
+
+effectsButton.addEventListener(
+
+    "click",
+
+    () => {
+
+        CeremonyAudio.setEnabled(
+
+            !CeremonyAudio.isEnabled()
+
+        );
+
+        effectsButton.textContent =
+
+            CeremonyAudio.isEnabled()
+
+                ? "Sound Effects: ON"
+
+                : "Sound Effects: OFF";
+
+        if (CeremonyAudio.isEnabled()) {
+
+            CeremonyAudio.initialize().catch(
+
+                error => {
+
+                    console.warn(
+
+                        "Sound effects unavailable:",
+
+                        error
+
+                    );
+
+                }
+
+            );
+
+        }
+
+        if (!startupInProgress) {
+
+            saveCeremony();
+
+        }
+
+    }
+
+);
+
+
+/* ==================================================
+   SOUNDTRACK MONITORING
+================================================== */
 
 function reportAudioMetadata() {
 
     console.log(
+
         "Ceremony soundtrack loaded."
+
     );
 
     console.log(
@@ -1305,29 +2109,186 @@ function reportAudioMetadata() {
 
     );
 
-}
+    console.log(
 
-audio.addEventListener(
-    "loadedmetadata",
-    reportAudioMetadata
-);
+        "Expected soundtrack duration:",
 
-audio.addEventListener("error", () => {
+        CeremonyAnimation.timing.duration,
 
-    console.error(
-        "Ceremony soundtrack failed to load."
+        "seconds"
+
     );
 
-    if (ceremonyState !== "completed") {
+    if (
 
-        setStatus(
-            "AUDIO ERROR",
-            "#f39764"
+        Math.abs(
+
+            audio.duration -
+
+            CeremonyAnimation.timing.duration
+
+        ) > 0.25
+
+    ) {
+
+        console.warn(
+
+            "Soundtrack duration does not match " +
+
+            "the configured timing map."
+
         );
 
     }
 
-});
+}
+
+
+audio.addEventListener(
+
+    "loadedmetadata",
+
+    reportAudioMetadata
+
+);
+
+
+audio.addEventListener(
+
+    "error",
+
+    () => {
+
+        console.error(
+
+            "Ceremony soundtrack failed to load."
+
+        );
+
+        if (CeremonyAnimation.isRunning()) {
+
+            CeremonyAnimation.stop();
+
+            CeremonyAudio.stopAll();
+
+            audio.pause();
+
+            presentation.classList.remove(
+                "is-paused"
+            );
+
+            renderAssignments();
+
+            setStatus(
+
+                "AUDIO ERROR — RESULTS SAVED",
+
+                "#f39764"
+
+            );
+
+            setFeedback(
+
+                "Soundtrack playback failed. " +
+
+                "Original assignments have been preserved.",
+
+                "#f39764"
+
+            );
+
+            updateControls();
+
+        } else if (
+
+            ceremonyState !== "completed"
+
+        ) {
+
+            setStatus(
+
+                "AUDIO ERROR",
+
+                "#f39764"
+
+            );
+
+        }
+
+    }
+
+);
+
+
+audio.addEventListener(
+
+    "waiting",
+
+    () => {
+
+        if (
+
+            CeremonyAnimation.isRunning() &&
+
+            !CeremonyAnimation.isPaused()
+
+        ) {
+
+            CeremonyAudio.stopAll();
+
+            presentation.classList.add(
+                "is-paused"
+            );
+
+            setStatus(
+
+                "BUFFERING AUDIO",
+
+                "#d4b477"
+
+            );
+
+        }
+
+    }
+
+);
+
+
+audio.addEventListener(
+
+    "playing",
+
+    () => {
+
+        if (
+
+            CeremonyAnimation.isRunning() &&
+
+            !CeremonyAnimation.isPaused() &&
+
+            !document.hidden
+
+        ) {
+
+            presentation.classList.remove(
+                "is-paused"
+            );
+
+            setStatus(
+
+                "CEREMONY IN PROGRESS",
+
+                "#d4b477"
+
+            );
+
+        }
+
+    }
+
+);
+
 
 if (audio.readyState >= 1) {
 
@@ -1336,120 +2297,72 @@ if (audio.readyState >= 1) {
 }
 
 
-/* ==========================================
-   PAUSE AND RESUME CONTROLS
-========================================== */
+/* ==================================================
+   KEYBOARD CONTROLS
+================================================== */
 
-function toggleCeremonyPause() {
+document.addEventListener(
 
-    if (!CeremonyAnimation.isRunning()) {
+    "keydown",
 
-        return;
+    event => {
+
+        if (
+
+            event.code !== "Space" ||
+
+            event.repeat ||
+
+            !CeremonyAnimation.isRunning()
+
+        ) {
+
+            return;
+
+        }
+
+        const target =
+            event.target;
+
+        if (
+
+            target instanceof HTMLElement &&
+
+            (
+
+                target.matches(
+
+                    "input, textarea, button, select, a"
+
+                ) ||
+
+                target.isContentEditable
+
+            )
+
+        ) {
+
+            return;
+
+        }
+
+        event.preventDefault();
+
+        toggleCeremonyPause();
 
     }
-
-    if (CeremonyAnimation.isPaused()) {
-
-        CeremonyAnimation.resume();
-
-        presentation.classList.remove(
-            "is-paused"
-        );
-
-        setStatus(
-
-            "CEREMONY IN PROGRESS",
-
-            "#d4b477"
-
-        );
-
-    } else {
-
-        CeremonyAnimation.pause();
-
-        presentation.classList.add(
-            "is-paused"
-        );
-
-        setStatus(
-
-            "CEREMONY PAUSED",
-
-            "#f39764"
-
-        );
-
-    }
-
-    updateControls();
-
-}
-
-pauseButton.addEventListener(
-
-    "click",
-
-    toggleCeremonyPause
 
 );
 
-/*
- * Spacebar allows pause and resume
- * while recording in fullscreen.
- */
 
-document.addEventListener("keydown", event => {
-
-    if (
-
-        event.code !== "Space" ||
-
-        event.repeat ||
-
-        !CeremonyAnimation.isRunning()
-
-    ) {
-
-        return;
-
-    }
-
-    const target = event.target;
-
-    if (
-
-        target instanceof HTMLElement &&
-
-        (
-
-            target.matches(
-                "input, textarea, button, select, a"
-            ) ||
-
-            target.isContentEditable
-
-        )
-
-    ) {
-
-        return;
-
-    }
-
-    event.preventDefault();
-
-    toggleCeremonyPause();
-
-});
-
-/*
- * Prevent contestants from being skipped
- * when the host switches browser tabs.
- */
+/* ==================================================
+   BROWSER VISIBILITY MONITORING
+================================================== */
 
 document.addEventListener(
+
     "visibilitychange",
+
     () => {
 
         if (
@@ -1462,36 +2375,74 @@ document.addEventListener(
 
         ) {
 
-            toggleCeremonyPause();
+            CeremonyAnimation.pause();
+
+            CeremonyAudio.stopAll();
+
+            presentation.classList.add(
+                "is-paused"
+            );
+
+            setStatus(
+
+                "CEREMONY PAUSED",
+
+                "#f39764"
+
+            );
+
+            updateControls();
 
         }
 
     }
+
 );
 
 
-/* ==========================================
+/* ==================================================
    BUTTON EVENT LISTENERS
-========================================== */
+================================================== */
 
 validateButton.addEventListener(
+
     "click",
+
     validateContestants
+
 );
+
 
 startButton.addEventListener(
+
     "click",
+
     startCeremony
+
 );
+
+
+pauseButton.addEventListener(
+
+    "click",
+
+    toggleCeremonyPause
+
+);
+
 
 resetButton.addEventListener(
+
     "click",
+
     resetCeremony
+
 );
 
-/* ==========================================
+
+/* ==================================================
    APPLICATION INITIALIZATION
-========================================== */
+================================================== */
 
 initializeTribePanels();
 
@@ -1499,12 +2450,37 @@ restoreCeremony();
 
 updateControls();
 
+
+/* ==================================================
+   DEVELOPMENT INFORMATION
+================================================== */
+
 console.log(
+
     "Odyssey Survivor Ceremony Interface"
+
 );
 
-console.log("Version 0.3.0");
+console.log(
+
+    "New Zealand — All Stars"
+
+);
 
 console.log(
-    "Stage 2.6: Cinematic animation engine integrated."
+
+    "Version 0.4.0"
+
+);
+
+console.log(
+
+    "Stage 2.7: Audio synchronization integrated."
+
+);
+
+console.log(
+
+    "Expected ceremony duration: 88.800 seconds"
+
 );
