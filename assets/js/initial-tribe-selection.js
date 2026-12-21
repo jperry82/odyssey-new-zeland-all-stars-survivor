@@ -607,6 +607,21 @@ function startCeremony() {
 
     }
 
+   /*
+    * Automatically scroll to the presentation
+    * after the host confirms the ceremony.
+    */
+
+   presentation.scrollIntoView({
+
+       behavior: "smooth",
+
+       block: "start",
+
+       inline: "nearest"
+
+   });
+
     try {
 
         const tribes =
