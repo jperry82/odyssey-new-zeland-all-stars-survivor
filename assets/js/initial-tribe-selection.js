@@ -6,7 +6,7 @@
    NEW ZEALAND — ALL STARS
 
    Initial Tribe Selection Ceremony
-   Version 1.0.0
+   Version 1.0.1
    Release — results, replay and recovery
 ================================================== */
 
@@ -153,12 +153,34 @@ function setResultMessage(message, error = false) {
     resultMessage.style.color = error ? "#f39764" : "#a5e45d";
 }
 function validateRosterForSheet(raw) {
-    const validation = RandomizationEngine.validateRoster(raw, CEREMONY_CONFIG.totalContestants);
-    // Trailing newlines from clipboard are harmless; blank rows within or before the list are not.
-    const rows = raw.replace(/(?:\r?\n)+$/, "").split(/\r?\n/);
-    if (rows.some(row => !row.trim() || /\t|[\u0000-\u0008\u000B-\u001F]/.test(row))) {
-        validation.errors.push("Paste one contiguous column of names, with no blank rows or extra columns.");
-    }
+    // Google Sheets copies adjacent columns as tab-separated values. Accept
+    // one name column or First Name + optional Last Name, preserving row order.
+    const rows = raw.replace(/\r\n?/g, "\n").replace(/\n+$/, "").split("\n");
+    const names = [];
+    const errors = [];
+    rows.forEach((row, index) => {
+        const rowNumber = index + 12;
+        const cells = row.split("\t");
+        if (cells.length > 2) {
+            errors.push(`Worksheet row ${rowNumber}: select only First Name and Last Name.`);
+            return;
+        }
+        if (/[\u0000-\u0008\u000B-\u001F\u007F]/.test(row)) {
+            errors.push(`Worksheet row ${rowNumber}: unsupported control character.`);
+            return;
+        }
+        const firstName = cells[0].trim();
+        const lastName = (cells[1] || "").trim();
+        if (!firstName) {
+            errors.push(`Worksheet row ${rowNumber}: a first name is required; do not include blank rows.`);
+            return;
+        }
+        names.push(lastName ? firstName + " " + lastName : firstName);
+    });
+    const validation = RandomizationEngine.validateRoster(
+        names.join("\n"), CEREMONY_CONFIG.totalContestants
+    );
+    validation.errors.push(...errors);
     validation.valid = validation.errors.length === 0;
     return validation;
 }
@@ -323,7 +345,7 @@ function updateControls() {
     if (resultsReady) {
         refreshResultsTable();
         if (copyButton.disabled && !resultMessage.textContent) {
-            setResultMessage("Roster contained blank rows or extra columns. Copy to Sheets is disabled; use the name/tribe table to transfer safely.", true);
+            setResultMessage("Roster contained blank rows or unsupported columns. Copy to Sheets is disabled; use the name/tribe table to transfer safely.", true);
         }
     }
 
@@ -533,6 +555,11 @@ function validateContestants() {
         return;
 
     }
+
+    // Canonicalize the valid pasted roster so older saved-result and backup
+    // readers continue to receive one complete display name per worksheet row.
+    // Never remove or skip any row from a successful validation.
+    rosterInput.value = validation.names.join("\n");
 
     validatedRoster = [
         ...validation.names
@@ -2695,7 +2722,7 @@ console.log(
 
 console.log(
 
-    "Version 1.0.0"
+    "Version 1.0.1"
 
 );
 
