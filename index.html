@@ -85,23 +85,32 @@
         }
 
         .tool-link {
+            position: relative;
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            gap: 5px;
             text-decoration: none;
-            color: #102012;
-            padding: 18px 20px;
-            border: 1px solid #c9f495;
-            border-radius: 10px;
-            background: linear-gradient(115deg, #bde97e, #90ce55);
-            box-shadow: 0 6px 22px #0003;
-            transition: background .2s, transform .2s, box-shadow .2s;
+            color: var(--text);
+            padding: 15px 44px 15px 17px;
+            border: 1px solid #506456;
+            border-radius: 8px;
+            background: #182b21;
+            transition: background .16s, border-color .16s;
+        }
+
+        .tool-link::after {
+            content: "→";
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gold);
+            font-size: 1.2rem;
         }
 
         .tool-link:hover {
-            transform: translateY(-2px);
-            background: #c9f495;
-            box-shadow: 0 10px 28px #0005;
+            background: #223c2d;
+            border-color: var(--gold);
         }
 
         .tool-link:focus-visible {
@@ -111,7 +120,7 @@
 
         .tool-link + .tool-link { margin-top: 12px; }
         .tool-link strong { font-size: 1.15rem; }
-        .tool-link span { font-size: .9rem; line-height: 1.45; }
+        .tool-link span { font-size: .9rem; line-height: 1.45; color: var(--muted); }
 
         .note {
             font-size: .88rem;
@@ -153,25 +162,21 @@
                     <a class="tool-link" href="ceremonies/initial-tribe-selection.html">
                         <strong>Initial Tribe Selection</strong>
                         <span>Assign 30 contestants to Kararea, Whai and Puru.</span>
-                        <span>Open ceremony &rarr;</span>
                     </a>
                     <a class="tool-link" href="ceremonies/first-tribe-rebalancing.html">
                         <strong>First Tribe Rebalancing</strong>
                         <span>Reshuffle 24 remaining contestants into three tribes of eight.</span>
-                        <span>Open ceremony &rarr;</span>
                     </a>
                     <a class="tool-link" href="ceremonies/second-tribe-reshuffle.html">
                         <strong>Second Tribe Reshuffle</strong>
                         <span>Randomly assign 18 remaining contestants to Tuatara and Hipitoa.</span>
-                        <span>Open ceremony &rarr;</span>
                     </a>
                     <a class="tool-link" href="ceremonies/final-merge.html">
                         <strong>Final Merge Ceremony</strong>
                         <span>Unite the final 12 contestants as Mangopare.</span>
-                        <span>Open ceremony &rarr;</span>
                     </a>
                 </nav>
-                <p class="note">Use this portal to launch the ceremony. Contestant information and results are handled locally in your browser.</p>
+                <p class="note">Contestant information and results stay in your browser.</p>
             </section>
         </div>
         <footer>Odyssey Survivor &middot; New Zealand All Stars</footer>
