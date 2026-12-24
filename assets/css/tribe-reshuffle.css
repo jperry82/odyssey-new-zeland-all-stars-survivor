@@ -1,0 +1,112 @@
+/* Stage 4 only — From the Ashes. Shared ceremony styles are unchanged. */
+.volcanic-presentation {
+    border-color: #864126;
+    background: radial-gradient(ellipse at 50% 92%, #8e3019a8 0%, transparent 58%),
+        radial-gradient(ellipse at 50% 16%, #643127 0%, transparent 76%),
+        linear-gradient(160deg,#22151c 0%,#140e11 60%,#080607 100%);
+    box-shadow:0 10px 50px #0008,inset 0 0 70px #a334142d;
+}
+.volcanic-presentation .season-logo {filter:drop-shadow(0 0 24px #f08c5c77);}
+.volcanic-presentation .ceremony-header h1 {color:#ffd0a0;text-shadow:0 0 18px #c93e1c9c;}
+.volcanic-presentation .season-subtitle {color:#e6b394;}
+.volcanic-presentation .ambient-glow {
+    background:radial-gradient(ellipse at 50% 40%,#ff71351e,transparent 64%);
+}
+.volcanic-presentation .ambient-particles {display:none;}
+.volcanic-presentation .volcano-layer, .volcanic-presentation .ember-layer {
+    position:absolute; inset:0; z-index:-1; pointer-events:none;
+}
+/* Layered lava-lit mountain silhouette and ash plume; no additional image file. */
+.volcanic-presentation .volcano-layer {
+    background:radial-gradient(ellipse at 50% 40%,#d84b2240 0%,transparent 55%),
+        radial-gradient(ellipse at 50% 100%,#ff530b66 0%,transparent 53%);
+    animation:magmaPulse 4s ease-in-out infinite alternate;
+}
+.volcanic-presentation .volcano-layer::before {
+    content:"";position:absolute;inset:28% 0 0;
+    clip-path:polygon(0 100%,0 80%,12% 70%,26% 53%,39% 20%,47% 5%,53% 5%,61% 20%,74% 53%,88% 71%,100% 80%,100% 100%);
+    background:linear-gradient(112deg,transparent 47%,#ff8b48 49%,#b94419 50%,transparent 52%),
+        linear-gradient(67deg,transparent 47%,#d34b14 49%,#ff8b48 50%,transparent 52%),
+        linear-gradient(180deg,#7f3324,#231516 60%,#100b0b);
+    opacity:.7;
+}
+.volcanic-presentation .volcano-layer::after {
+    content:"";position:absolute;inset:0 15% 25%;
+    background:radial-gradient(ellipse at 52% 10%,#a99c913c 0%,transparent 56%),
+        radial-gradient(ellipse at 42% 32%,#8e7e7340 0%,transparent 47%);
+    animation:ashDrift 9s ease-in-out infinite alternate;
+}
+.volcanic-presentation .ember-layer {
+    background-image:radial-gradient(circle,#ffbc64 0 1px,transparent 2px),
+        radial-gradient(circle,#f97936 0 1.5px,transparent 2.5px),
+        radial-gradient(circle,#e8ba9caa 0 .8px,transparent 1.8px),
+        radial-gradient(circle,#ff6233 0 .9px,transparent 2px);
+    background-size:91px 117px,163px 191px,127px 157px,211px 143px;
+    background-position:0 0,35px 60px,70px 30px,20px 100px;
+    opacity:.8;
+    animation:emberRise 8s linear infinite;
+}
+.volcanic-presentation.is-opening .volcano-layer,
+.volcanic-presentation.is-finale .volcano-layer {animation:magmaPulse 2.4s ease-in-out infinite alternate;}
+.volcanic-presentation.is-reveal .volcano-layer {animation:eruptionPulse .7s ease-out both;}
+@keyframes magmaPulse {from{opacity:.48}to{opacity:.95}}
+@keyframes ashDrift {from{transform:translate(-2%,1%) scale(.96)}to{transform:translate(3%,-3%) scale(1.06)}}
+@keyframes emberRise {to{background-position:40px -234px,90px -322px,110px -284px,100px -186px}}
+@keyframes eruptionPulse {from{opacity:.95;filter:brightness(1.35)}to{opacity:.48;filter:brightness(1)}}
+.volcanic-presentation.no-volcano .volcano-layer,
+.volcanic-presentation.no-volcano .ember-layer,
+.volcanic-presentation.no-volcano .ambient-glow {display:none;}
+/* Two equally sized cards, with artwork alongside the nine readable name slots. */
+.volcanic-presentation .tribe-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5cqw;}
+.volcanic-presentation .tuatara {--tribe-color:var(--tuatara,#a600de);--tribe-accent:var(--tuatara-accent,#00cff3);}
+.volcanic-presentation .hipitoa {--tribe-color:var(--hipitoa,#2459b5);--tribe-accent:var(--hipitoa-accent,#ff6900);}
+.volcanic-presentation .tribe-card {
+    display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);
+    grid-template-rows:auto auto minmax(0,1fr);
+    align-items:stretch;column-gap:.6cqw;text-align:center;
+    background:linear-gradient(110deg,color-mix(in srgb,var(--tribe-color) 30%,#090a0c),#090a0c);
+}
+.volcanic-presentation .tribe-image {
+    width:43%;height:100%;object-fit:cover;object-position:center top;
+    opacity:.95;mask-image:linear-gradient(90deg,#000 0%,#000 83%,transparent 100%);
+}
+.volcanic-presentation .tribe-card.highlight .tribe-image {transform:none;opacity:1;}
+.volcanic-presentation .tribe-card::before {
+    background:linear-gradient(90deg,transparent 0%,transparent 36%,#07070d55 42%,#07070ddd 100%);
+}
+.volcanic-presentation .tribe-card h2,
+.volcanic-presentation .tribe-count,
+.volcanic-presentation .tribe-roster {grid-column:2;}
+.volcanic-presentation .tribe-card h2 {grid-row:1;font-size:2.1cqw;}
+.volcanic-presentation .tribe-count {grid-row:2;}
+.volcanic-presentation .tribe-roster {grid-row:3;grid-template-rows:repeat(9,minmax(0,1fr));text-align:left;}
+.volcanic-presentation .tribe-roster li {font-size:1.26cqw;white-space:nowrap;text-overflow:ellipsis;display:block;align-content:center;}
+.volcanic-presentation #contestantName {overflow-wrap:anywhere;}
+.volcanic-presentation .progress-fill {background:linear-gradient(90deg,#a9431d,#ffc371);}
+@media(prefers-reduced-motion:reduce) {
+    .volcanic-presentation *, .volcanic-presentation *::before,.volcanic-presentation *::after {
+        animation:none!important;transition:none!important;
+    }
+}
+.no-volcano .reveal-area,.no-volcano #contestantName,.no-volcano .tribe-card,.no-volcano .new-member {
+    animation:none!important;
+}
+.portal-link { display:inline-block; color:#d4b477; font-size:.9rem; margin-bottom:10px; }
+.portal-link:focus-visible, .host-controls button:focus-visible { outline:3px solid #d4b477; outline-offset:3px; }
+.sheet-export { margin-top:24px; padding-top:20px; border-top:1px solid #bca06455; }
+.sheet-export .roster-input { margin-bottom:14px; }
+.sheet-export .results-table-wrap { max-height:400px; }
+#mappingPanel[hidden] {display:none!important}
+#mappingTable tr.eliminated { color:#b8c2bb; background:#141c20 }
+#exportBlocks {display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-top:18px;}
+.export-block {border:1px solid #42554b; border-radius:8px; padding:14px; background:#162821;}
+.export-block strong {color:#d4b477;display:block;font-size:1.03rem;margin-bottom:6px;}
+.export-block p {font-size:.85rem;margin:5px 0 13px;}
+.export-block button {width:100%; min-height:42px; }
+.export-block button:disabled {opacity:.45; cursor:not-allowed;}
+#matchStatus {min-height:1.5em}
+#resultMessage, #soundtrackStatus {overflow-wrap:anywhere}
+[hidden] {display:none!important}
+@media(max-width:700px) {
+    #exportBlocks {grid-template-columns:1fr;}
+}
