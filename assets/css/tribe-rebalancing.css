@@ -1,0 +1,45 @@
+/* First Tribe Rebalancing only — the approved initial ceremony is not changed. */
+.rebalance-presentation {
+    background: radial-gradient(ellipse at 50% 0%, #335550 0%, transparent 65%),
+        linear-gradient(155deg, #102a27 0%, #081719 55%, #05090c 100%);
+}
+.rebalance-presentation .tribe-roster { grid-template-rows: repeat(8,minmax(0,1fr)); }
+.rebalance-presentation .tribe-roster li { font-size: 1.25cqw; }
+.rebalance-presentation #contestantName { overflow-wrap: anywhere; }
+.rebalance-presentation .storm-layer {
+    pointer-events:none; position:absolute; inset:0; z-index:-1; opacity:.65;
+    background: linear-gradient(118deg,transparent 22%,#a7dded18 33%,transparent 48%,#70b4c621 62%,transparent 78%);
+    background-size: 160% 100%; animation: stormSweep 7s ease-in-out infinite alternate;
+}
+.rebalance-presentation.is-opening .storm-layer,
+.rebalance-presentation.is-finale .storm-layer { opacity:.95; }
+.rebalance-presentation.is-reveal .storm-layer {
+    background: radial-gradient(ellipse at 50% 20%, #a7dded38, transparent 68%);
+    animation: stormGlow .7s ease-out both;
+}
+.rebalance-presentation.no-storm .storm-layer { display:none; }
+@keyframes stormSweep { from {background-position:0 0} to {background-position:100% 0} }
+@keyframes stormGlow { from {opacity:.85} to {opacity:.25} }
+.portal-link { display:inline-block; color:#d4b477; font-size:.9rem; margin-bottom:10px; }
+.portal-link:focus-visible, .host-controls button:focus-visible { outline:3px solid #d4b477; outline-offset:3px; }
+.sheet-export { margin-top:24px; padding-top:20px; border-top:1px solid #bca06455; }
+.sheet-export .roster-input { margin-bottom:14px; }
+.sheet-export .results-table-wrap { max-height:400px; }
+#mappingPanel[hidden] {display:none!important}
+#mappingTable tr.eliminated { color:#b8c2bb; background:#141c20 }
+#exportBlocks {display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin-top:18px;}
+.export-block {border:1px solid #42554b; border-radius:8px; padding:14px; background:#162821;}
+.export-block strong {color:#d4b477;display:block;font-size:1.03rem;margin-bottom:6px;}
+.export-block p {font-size:.85rem;margin:5px 0 13px;}
+.export-block button {width:100%; min-height:42px; }
+.export-block button:disabled {opacity:.45; cursor:not-allowed;}
+#matchStatus {min-height:1.5em}
+#resultMessage, #soundtrackStatus {overflow-wrap:anywhere}
+[hidden] {display:none!important}
+@media(max-width:700px) {
+    #exportBlocks {grid-template-columns:1fr;}
+    .rebalance-presentation .tribe-roster li {font-size:1.23cqw;}
+}
+@media(prefers-reduced-motion:reduce) {
+    .rebalance-presentation .storm-layer {animation:none!important;}
+}
