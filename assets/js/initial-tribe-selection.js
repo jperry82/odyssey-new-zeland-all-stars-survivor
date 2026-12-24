@@ -6,7 +6,7 @@
    NEW ZEALAND — ALL STARS
 
    Initial Tribe Selection Ceremony
-   Version 1.0.1
+   Version 1.1.0
    Release — results, replay and recovery
 ================================================== */
 
@@ -81,9 +81,6 @@ const musicButton =
 const effectsButton =
     document.getElementById("effectsButton");
 
-const copyButton =
-    document.getElementById("copyButton");
-
 const downloadButton =
     document.getElementById("downloadButton");
 
@@ -142,7 +139,6 @@ function startPresentationFullscreen() {
         });
     }
 }
-const clipboardFallback = document.getElementById("clipboardFallback");
 const individualButtons = {
     kararea: document.getElementById("downloadKararea"),
     whai: document.getElementById("downloadWhai"),
@@ -152,27 +148,27 @@ function setResultMessage(message, error = false) {
     resultMessage.textContent = message;
     resultMessage.style.color = error ? "#f39764" : "#a5e45d";
 }
-function validateRosterForSheet(raw) {
+function validatePastedRoster(raw) {
     // Google Sheets copies adjacent columns as tab-separated values. Accept
     // one name column or First Name + optional Last Name, preserving row order.
     const rows = raw.replace(/\r\n?/g, "\n").replace(/\n+$/, "").split("\n");
     const names = [];
     const errors = [];
     rows.forEach((row, index) => {
-        const rowNumber = index + 12;
+        const rowNumber = index + 1;
         const cells = row.split("\t");
         if (cells.length > 2) {
-            errors.push(`Worksheet row ${rowNumber}: select only First Name and Last Name.`);
+            errors.push(`Pasted row ${rowNumber}: select only First Name and Last Name.`);
             return;
         }
         if (/[\u0000-\u0008\u000B-\u001F\u007F]/.test(row)) {
-            errors.push(`Worksheet row ${rowNumber}: unsupported control character.`);
+            errors.push(`Pasted row ${rowNumber}: unsupported control character.`);
             return;
         }
         const firstName = cells[0].trim();
         const lastName = (cells[1] || "").trim();
         if (!firstName) {
-            errors.push(`Worksheet row ${rowNumber}: a first name is required; do not include blank rows.`);
+            errors.push(`Pasted row ${rowNumber}: a first name is required; do not include blank rows.`);
             return;
         }
         names.push(lastName ? firstName + " " + lastName : firstName);
@@ -190,7 +186,7 @@ function refreshResultsTable() {
     if (assignments.length !== 30) return;
     for (const entry of CeremonyResults.inRosterOrder(assignments)) {
         const row = document.createElement("tr");
-        for (const value of [entry.originalIndex + 12, entry.name, CeremonyResults.title(entry.tribe)]) {
+        for (const value of [entry.name, CeremonyResults.title(entry.tribe)]) {
             const cell = document.createElement("td");
             cell.textContent = value;
             row.append(cell);
@@ -324,29 +320,26 @@ function updateControls() {
     pauseButton.textContent =
 
         paused
-            ? "Resume Ceremony"
-            : "Pause Ceremony";
+            ? "Resume"
+            : "Pause";
 
     musicButton.disabled = storageConflict;
+    musicButton.setAttribute("aria-pressed", String(!audio.muted));
+    effectsButton.setAttribute("aria-pressed", String(CeremonyAudio.isEnabled()));
 
     effectsButton.disabled = storageConflict;
 
     const resultsReady = completed && !busy &&
         validateSavedAssignments(assignments, validatedRoster);
     resultsPanel.hidden = !(completed && !active && !startupInProgress && assignments.length === 30);
-    copyButton.disabled = !resultsReady || storageConflict || !validateRosterForSheet(rosterInput.value).valid;
     downloadButton.disabled = !resultsReady;
     backupButton.disabled = !resultsReady;
     replayButton.disabled = !resultsReady || storageConflict;
     restoreButton.disabled = busy || storageConflict;
     fullscreenOnStart.disabled = busy || !document.fullscreenEnabled;
     for (const button of Object.values(individualButtons)) button.disabled = !resultsReady;
-    if (!resultsReady) clipboardFallback.hidden = true;
     if (resultsReady) {
         refreshResultsTable();
-        if (copyButton.disabled && !resultMessage.textContent) {
-            setResultMessage("Roster contained blank rows or unsupported columns. Copy to Sheets is disabled; use the name/tribe table to transfer safely.", true);
-        }
     }
 
 }
@@ -524,7 +517,7 @@ function validateContestants() {
     }
 
     const validation =
-        validateRosterForSheet(rosterInput.value);
+        validatePastedRoster(rosterInput.value);
 
     if (!validation.valid) {
 
@@ -1233,7 +1226,7 @@ async function startCeremony() {
     }
 
     const validation =
-        validateRosterForSheet(rosterInput.value);
+        validatePastedRoster(rosterInput.value);
 
     if (
 
@@ -1759,8 +1752,6 @@ function resetCeremony() {
 
     assignments = [];
     setResultMessage("");
-    clipboardFallback.value = "";
-    clipboardFallback.hidden = true;
 
     validatedRoster = [];
 
@@ -1889,9 +1880,9 @@ function restoreCeremony() {
 
             audio.muted
 
-                ? "Music: OFF"
+                ? "Music: Off"
 
-                : "Music: ON";
+                : "Music: On";
 
 
         /* ------------------------------------------
@@ -1908,9 +1899,9 @@ function restoreCeremony() {
 
             CeremonyAudio.isEnabled()
 
-                ? "Sound Effects: ON"
+                ? "Sound Effects: On"
 
-                : "Sound Effects: OFF";
+                : "Sound Effects: Off";
 
 
         /* ------------------------------------------
@@ -2106,10 +2097,11 @@ musicButton.addEventListener(
 
             audio.muted
 
-                ? "Music: OFF"
+                ? "Music: Off"
 
-                : "Music: ON";
+                : "Music: On";
 
+        musicButton.setAttribute("aria-pressed", String(!audio.muted));
         if (!startupInProgress) {
 
             saveCeremony();
@@ -2141,10 +2133,11 @@ effectsButton.addEventListener(
 
             CeremonyAudio.isEnabled()
 
-                ? "Sound Effects: ON"
+                ? "Sound Effects: On"
 
-                : "Sound Effects: OFF";
+                : "Sound Effects: Off";
 
+        effectsButton.setAttribute("aria-pressed", String(CeremonyAudio.isEnabled()));
         if (CeremonyAudio.isEnabled()) {
 
             CeremonyAudio.initialize().catch(
@@ -2551,36 +2544,17 @@ function getBackupData() {
     };
 }
 
-copyButton.addEventListener("click", async () => {
-    if (!completedResultsReady() || !validateRosterForSheet(rosterInput.value).valid) return;
-    if (!window.confirm("Copy 30 rows of tribe names into columns G and H?\n\n" +
-        "Verify the Master Roster names are in the same order. Paste as values into G12.")) return;
-    const value = CeremonyResults.sheetText(assignments);
-    try {
-        if (!navigator.clipboard?.writeText) throw Error("Clipboard unavailable");
-        await navigator.clipboard.writeText(value);
-        clipboardFallback.hidden = true;
-        setResultMessage("Copied 30 × 2 cells. Paste values only into Master Roster!G12.");
-    } catch {
-        clipboardFallback.hidden = false;
-        clipboardFallback.value = value;
-        clipboardFallback.focus();
-        clipboardFallback.select();
-        setResultMessage("Automatic clipboard access was blocked. Press Ctrl+C (Mac: Cmd+C), then paste into G12.", true);
-    }
-});
-
 async function exportGraphic(tribe = null) {
     if (!completedResultsReady()) return;
     resultBusy = true;
-    setResultMessage("Preparing your 1920 × 1080 PNG…");
+    setResultMessage("Preparing your results image…");
     updateControls();
     try {
         await CeremonyResults.graphic(assignments, tribe);
-        setResultMessage("PNG download requested. Check your Downloads folder.");
+        setResultMessage("Results image requested. Check your Downloads folder.");
     } catch (error) {
-        console.error("PNG export failed:", error);
-        setResultMessage("Could not create the PNG. Check that all logo images are loaded, then try again.", true);
+        console.error("Results image export failed:", error);
+        setResultMessage("Could not create the results image. Check that all logo images are loaded, then try again.", true);
     } finally {
         resultBusy = false;
         updateControls();
@@ -2594,7 +2568,7 @@ backupButton.addEventListener("click", () => {
     if (!completedResultsReady()) return;
     try {
         CeremonyResults.backup(getBackupData());
-        setResultMessage("Backup download requested. Keep the JSON file private.");
+        setResultMessage("Backup requested. Keep it private.");
     } catch {
         setResultMessage("Unable to download backup. Try again before closing.", true);
     }
@@ -2627,9 +2601,9 @@ backupFile.addEventListener("change", async () => {
         ceremonyState = "completed";
         completedAt = saved.completedAt;
         audio.muted = Boolean(saved.musicMuted);
-        musicButton.textContent = audio.muted ? "Music: OFF" : "Music: ON";
+        musicButton.textContent = audio.muted ? "Music: Off" : "Music: On";
         CeremonyAudio.setEnabled(saved.effectsEnabled !== false);
-        effectsButton.textContent = CeremonyAudio.isEnabled() ? "Sound Effects: ON" : "Sound Effects: OFF";
+        effectsButton.textContent = CeremonyAudio.isEnabled() ? "Sound Effects: On" : "Sound Effects: Off";
         storageAvailable = true;
         const persisted = saveCeremony();
         renderAssignments();
@@ -2722,7 +2696,7 @@ console.log(
 
 console.log(
 
-    "Version 1.0.1"
+    "Version 1.1.0"
 
 );
 

@@ -1,12 +1,11 @@
 "use strict";
 
-/* Odyssey Survivor — Final Merge Ceremony v1.0.0
+/* Odyssey Survivor — Final Merge Ceremony v1.1.0
    All data lives in the browser; no API or Google Sheets write access. */
 const MergeCore = (() => {
     const TRIBES = Object.freeze([{id:"mangopare",capacity:12}]);
     const KEY = "odyssey-nz-all-stars-final-merge-v1";
     const STAGE = "final-merge";
-    const INITIAL_KEY = "odyssey-nz-all-stars-initial-ceremony-v1";
     const TIMING = Object.freeze({
         duration:63.240, tolerance:.25,
         // User-uploaded tribal rock version; measured percussive onset accents, ~120 BPM.
@@ -43,26 +42,6 @@ const MergeCore = (() => {
         }
         return TRIBES.every(t=>assignments.filter(a=>a.tribe===t.id).length===12);
     }
-    function mapRows(full, assignments) {
-        if(full.length!==30||new Set(full.map(nameKey)).size!==30||assignments.length!==12) throw Error("A unique 30-name Master Roster and completed 12-name draw are required.");
-        const lookup=new Map(assignments.map(a=>[nameKey(a.name),a.tribe]));
-        if(lookup.size!==12) throw Error("Assignments contain duplicate names.");
-        const rows=full.map((name,i)=>({row:i+12,name,tribe:lookup.get(nameKey(name))||null}));
-        const matched=rows.filter(r=>r.tribe);
-        if(matched.length!==12){
-            const known=new Set(full.map(nameKey));
-            const missing=assignments.filter(a=>!known.has(nameKey(a.name))).map(a=>a.name);
-            throw Error("Could not match all 12 contestants. Missing: "+missing.join(", ")+". Check spelling and the complete unfiltered roster.");
-        }
-        // Group only consecutive active sheet rows. Eliminated rows are never pasted over.
-        const blocks=[];
-        for(const r of matched){
-            const prior=blocks[blocks.length-1];
-            if(prior && prior.end+1===r.row){prior.end=r.row;prior.rows.push(r);}
-            else blocks.push({start:r.row,end:r.row,rows:[r]});
-        }
-        return {rows,blocks};
-    }
     function phaseAt(time) {
         if(time<TIMING.dissolve) return {phase:"opening",index:-1,placed:0};
         if(time<TIMING.emerge) return {phase:"dissolving",index:-1,placed:0,fraction:(time-TIMING.dissolve)/(TIMING.emerge-TIMING.dissolve)};
@@ -83,18 +62,18 @@ const MergeCore = (() => {
         const assignments=obj.assignments.map(({name,originalIndex,tribe,revealOrder})=>({name,originalIndex,tribe,revealOrder}));
         return {names,assignments,completedAt:obj.completedAt,musicMuted:!!obj.musicMuted,oceanEnabled:obj.oceanEnabled!==false};
     }
-    return Object.freeze({TRIBES,KEY,STAGE,INITIAL_KEY,TIMING,parseRoster,validateAssignments,mapRows,phaseAt,readBackup,nameKey});
+    return Object.freeze({TRIBES,KEY,STAGE,TIMING,parseRoster,validateAssignments,phaseAt,readBackup,nameKey});
 })();
 
 (() => {
     const C=MergeCore,$=id=>document.getElementById(id);
-    const p=$("presentation"),audio=$("ceremonyAudio"),input=$("contestantRoster"),master=$("masterRoster");
+    const p=$("presentation"),audio=$("ceremonyAudio"),input=$("contestantRoster");
     const rosterFeedback=$("rosterFeedback"),message=$("resultMessage"),status=$("ceremonyStatus");
     const resultButtons=["downloadButton","replayButton","backupButton"];
     const tribeNames=Object.fromEntries(MergeResults.tribes.map(t=>[t.id,t.name]));
     const colors=Object.fromEntries(MergeResults.tribes.map(t=>[t.id,t.color]));
     let state="standby",names=[],assignments=[],completedAt=null;
-    let map=null,storageConflict=false,recoveryRequired=false,storageAvailable=true,lastSaved=null,oceanEnabled=true;
+    let storageConflict=false,recoveryRequired=false,storageAvailable=true,lastSaved=null,oceanEnabled=true;
     let frame=null,lastSignature="",lastPlaced=-1,token=0,busy=false,audioReady=false,buffering=false;
     const active=()=>state==="starting"||state==="running"||state==="paused";
     const official=()=>assignments.length===12&&C.validateAssignments(assignments,names);
@@ -125,15 +104,9 @@ const MergeCore = (() => {
         $("fullscreenOnStart").disabled=active()||busy||!document.fullscreenEnabled;
         $("fullscreenButton").disabled=!document.fullscreenEnabled;
         $("pauseButton").disabled=!(state==="running"||state==="paused");
-        $("pauseButton").textContent=state==="paused"?"Resume Ceremony":"Pause Ceremony";
+        $("pauseButton").textContent=state==="paused"?"Resume":"Pause";
         $("resultsPanel").hidden=!done;
         resultButtons.forEach(id=>$(id).disabled=!done||busy||(id==="replayButton"&&(!audioReady||storageConflict)));
-        $("matchButton").disabled=!done||busy;
-        $("useInitialRoster").disabled=!done||busy;
-        master.disabled=!done||busy;
-        $("verifyMapping").disabled=!done||busy||!map;
-        const allowCopy=done&&!busy&&!storageConflict&&!!map&&$("verifyMapping").checked;
-        $("exportBlocks").querySelectorAll("button").forEach(b=>b.disabled=!allowCopy);
     }
     function timerStatus(){
         audioReady=Number.isFinite(audio.duration)&&Math.abs(audio.duration-C.TIMING.duration)<=C.TIMING.tolerance&&!audio.error&&audio.readyState>=2;
@@ -146,9 +119,9 @@ const MergeCore = (() => {
         updateControls();
     }
     function setPreferences(){
-        $("musicButton").textContent="Music: "+(audio.muted?"OFF":"ON");
+        $("musicButton").textContent="Music: "+(audio.muted?"Off":"On");
         $("musicButton").setAttribute("aria-pressed",String(!audio.muted));
-        $("effectsButton").textContent="Ocean Effects: "+(oceanEnabled?"ON":"OFF");
+        $("effectsButton").textContent="Effects: "+(oceanEnabled?"On":"Off");
         $("effectsButton").setAttribute("aria-pressed",String(oceanEnabled));
         p.classList.toggle("no-ocean",!oceanEnabled);
     }
@@ -181,12 +154,6 @@ const MergeCore = (() => {
         cleanPhases();lastPlaced=-1;renderTribes(0);
         p.classList.add("is-opening");showText("THE TIDES ARE TURNING","AWAITING CEREMONY","12 castaways. One tribe. A new chapter.");
         setStatus("STANDBY");
-    }
-    function clearMapping(){
-        map=null;$("mappingPanel").hidden=true;$("verifyMapping").checked=false;
-        $("mappingTable").replaceChildren();$("exportBlocks").replaceChildren();$("clipboardFallback").hidden=true;
-        say($("matchStatus"),"Paste and match the complete roster to prepare safe exports.");
-        updateControls();
     }
     function resultTable(){
         const tbody=$("resultsTable");tbody.replaceChildren();
@@ -303,7 +270,7 @@ const MergeCore = (() => {
     function restoreData(obj){
         const recovered=C.readBackup(obj);names=recovered.names;assignments=recovered.assignments;completedAt=recovered.completedAt;
         input.value=names.join("\n");audio.muted=recovered.musicMuted;oceanEnabled=recovered.oceanEnabled;
-        setPreferences();master.value="";clearMapping();finish("Official assignments recovered. You can replay or export them.");
+        setPreferences();finish("Official assignments recovered. You can replay or export them.");
     }
     function reset(){
         if(active()||busy||storageConflict)return;
@@ -315,61 +282,14 @@ const MergeCore = (() => {
                 localStorage.removeItem(C.KEY);lastSaved=null;
             }catch(e){storageAvailable=false;setMessage("Storage reset failed; do not start an official draw.",true);}
         }
-        recoveryRequired=false;state="standby";names=[];assignments=[];completedAt=null;input.value="";master.value="";clearMapping();standby();
+        recoveryRequired=false;state="standby";names=[];assignments=[];completedAt=null;input.value="";standby();
         say(rosterFeedback,"Awaiting roster.");setMessage(storageAvailable?"Ceremony reset. All three earlier ceremonies are unaffected.":"Ceremony cleared in this window only. Storage is unavailable.",!storageAvailable);updateControls();
-    }
-    function populateMapping(){
-        if(state!=="completed"||!official()||busy||storageConflict)return;
-        clearMapping();
-        try{
-            const full=C.parseRoster(master.value,30);
-            map=C.mapRows(full,assignments);
-            master.value=full.join("\n");
-            for(const r of map.rows){
-                const tr=document.createElement("tr");
-                if(!r.tribe)tr.classList.add("eliminated");
-                for(const v of [String(r.row),r.name,r.tribe?tribeNames[r.tribe]:"SKIP — eliminated"]){
-                    const td=document.createElement("td");td.textContent=v;tr.appendChild(td);
-                }
-                $("mappingTable").appendChild(tr);
-            }
-            for(const b of map.blocks){
-                const el=document.createElement("div");el.className="export-block";
-                const range=b.start===b.end?"H"+b.start:"H"+b.start+":H"+b.end;
-                const title=document.createElement("strong");title.textContent=range;
-                const detail=document.createElement("p");detail.textContent=b.rows.length+" active row"+(b.rows.length===1?"":"s")+". Paste starting in H"+b.start+".";
-                const btn=document.createElement("button");btn.type="button";btn.textContent="Copy "+range;
-                btn.addEventListener("click",async ()=>{
-                    if(!map||!$("verifyMapping").checked||state!=="completed"||busy||storageConflict)return;
-                    const t=b.rows.map(r=>tribeNames[r.tribe]).join("\n");
-                    try{await navigator.clipboard.writeText(t);$("clipboardFallback").hidden=true;btn.textContent="Copied — paste at H"+b.start;setMessage("Copied "+range+". Paste values only starting at H"+b.start+".");}
-                    catch(e){const f=$("clipboardFallback");f.hidden=false;f.value=t;f.focus();f.select();setMessage("Clipboard unavailable. Press Ctrl+C to copy selected text, then paste values only starting at H"+b.start+".",true);}
-                });
-                el.appendChild(title);el.appendChild(detail);el.appendChild(btn);$("exportBlocks").appendChild(el);
-            }
-            $("mappingPanel").hidden=false;
-            say($("matchStatus"),"Matched 12 active contestants. Eighteen eliminated rows will be skipped. "+map.blocks.length+" safe paste block"+(map.blocks.length===1?"":"s")+". Verify the sheet before copying.");
-        }catch(e){say($("matchStatus"),e.message,true);}
-        updateControls();
-    }
-    function loadInitialRoster(){
-        if(state!=="completed"||busy||storageConflict)return;
-        try{
-            const data=JSON.parse(localStorage.getItem(C.INITIAL_KEY)||"null");
-            if(!data||data.state!=="completed"||typeof data.roster!=="string"||!Array.isArray(data.assignments)||data.assignments.length!==30)
-                throw Error("No completed initial ceremony is stored in this browser. Paste all 30 worksheet names instead.");
-            const full=C.parseRoster(data.roster,30);
-            const indices=new Set(data.assignments.map(a=>a.originalIndex));
-            if(indices.size!==30||!data.assignments.every(a=>Number.isInteger(a.originalIndex)&&a.name===full[a.originalIndex]))throw Error("Initial roster backup could not be verified. Paste the worksheet names instead.");
-            master.value=full.join("\n");populateMapping();
-            if(map)say($("matchStatus"),"Initial ceremony roster loaded. Compare every row against your current unfiltered Master Roster before checking verification.");
-        }catch(e){say($("matchStatus"),e.message,true);}
     }
     async function graphic(tribe){
         if(state!=="completed"||!official()||busy)return;
         busy=true;updateControls();
-        try{await MergeResults.graphic(assignments,tribe);setMessage("PNG download requested.");}
-        catch(e){setMessage("Graphic export failed: "+e.message,true);}
+        try{await MergeResults.graphic(assignments,tribe);setMessage("Results image requested. Check your Downloads folder.");}
+        catch(e){setMessage("Results image download failed: "+e.message,true);}
         finally{busy=false;updateControls();}
     }
     input.addEventListener("input",()=>{
@@ -407,10 +327,6 @@ const MergeCore = (() => {
         }catch(e){setMessage("Restore failed: "+e.message,true);}
         finally{busy=false;updateControls();}
     });
-    master.addEventListener("input",clearMapping);
-    $("matchButton").addEventListener("click",populateMapping);
-    $("useInitialRoster").addEventListener("click",loadInitialRoster);
-    $("verifyMapping").addEventListener("change",updateControls);
     document.addEventListener("keydown",e=>{
         if(e.code!=="Space"||!(state==="running"||state==="paused")||e.repeat)return;
         if(e.target instanceof HTMLElement&&(e.target.matches("input,textarea,select,button,a")||e.target.isContentEditable))return;

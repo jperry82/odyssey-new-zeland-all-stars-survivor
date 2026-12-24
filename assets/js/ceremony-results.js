@@ -1,6 +1,6 @@
 "use strict";
 
-/* Odyssey Survivor — initial selection exports, v1.0.0.
+/* Odyssey Survivor — initial selection exports, v1.1.0.
    No server calls, external dependencies, or spreadsheet writes. */
 const CeremonyResults = (() => {
     const tribes = [
@@ -10,11 +10,6 @@ const CeremonyResults = (() => {
     ];
     const title = id => tribes.find(t => t.id === id)?.name;
     const inRosterOrder = entries => [...entries].sort((a,b) => a.originalIndex-b.originalIndex);
-    const sheetText = entries => inRosterOrder(entries).map(e => {
-        const tribe = title(e.tribe);
-        if (!tribe) throw Error("Unknown tribe.");
-        return tribe + "\t" + tribe;
-    }).join("\n");
 
     function download(blob, filename) {
         const url = URL.createObjectURL(blob);
@@ -127,5 +122,5 @@ const CeremonyResults = (() => {
         const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error("PNG encoding failed.")),"image/png"));
         download(blob, "odyssey-initial-"+(tribeId || "all-tribes")+".png");
     }
-    return Object.freeze({tribes, title, inRosterOrder, sheetText, graphic, backup});
+    return Object.freeze({tribes, title, inRosterOrder, graphic, backup});
 })();
