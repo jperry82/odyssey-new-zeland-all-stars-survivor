@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="theme-color" content="#102319">
+    <title>Odyssey Survivor | Host Control Center</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --background: #081410;
+            --panel: #10291e;
+            --text: #f6f1e6;
+            --muted: #bac8b8;
+            --gold: #d6b875;
+            --accent: #a5e45d;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(20px, 5vw, 64px);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(ellipse at 23% 28%, #275d34 0%, transparent 48%),
+                radial-gradient(ellipse at 90% 90%, #34341a 0%, transparent 42%),
+                var(--background);
+        }
+
+        main {
+            width: min(1120px, 100%);
+            border: 1px solid #d6b87566;
+            border-radius: 22px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0f261ecf, #0b1713f0);
+            box-shadow: 0 30px 100px #0008;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: clamp(24px, 5vw, 64px);
+            align-items: center;
+            padding: clamp(24px, 5vw, 56px);
+        }
+
+        .logo {
+            width: 100%;
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 18px 28px #0009);
+        }
+
+        h1 {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(2.15rem, 5vw, 3.5rem);
+            line-height: 1.05;
+            letter-spacing: -.025em;
+            margin: 0 0 14px;
+        }
+
+        .season {
+            margin: 0 0 32px;
+            color: var(--gold);
+            font-size: clamp(.96rem, 1.8vw, 1.15rem);
+            line-height: 1.4;
+        }
+
+        .ceremonies {
+            border-top: 1px solid #d6b87545;
+            padding-top: 24px;
+        }
+
+        .ceremonies h2 {
+            font-size: 1.05rem;
+            margin: 0 0 12px;
+            color: var(--gold);
+        }
+
+        .tool-link {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            text-decoration: none;
+            color: #102012;
+            padding: 18px 20px;
+            border: 1px solid #c9f495;
+            border-radius: 10px;
+            background: linear-gradient(115deg, #bde97e, #90ce55);
+            box-shadow: 0 6px 22px #0003;
+            transition: background .2s, transform .2s, box-shadow .2s;
+        }
+
+        .tool-link:hover {
+            transform: translateY(-2px);
+            background: #c9f495;
+            box-shadow: 0 10px 28px #0005;
+        }
+
+        .tool-link:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 4px;
+        }
+
+        .tool-link strong { font-size: 1.15rem; }
+        .tool-link span { font-size: .9rem; line-height: 1.45; }
+
+        .note {
+            font-size: .88rem;
+            color: var(--muted);
+            line-height: 1.55;
+            margin: 16px 0 0;
+        }
+
+        footer {
+            border-top: 1px solid #d6b87530;
+            text-align: center;
+            padding: 16px 24px;
+            font-size: .82rem;
+            color: var(--muted);
+        }
+
+        @media (max-width: 700px) {
+            .hero { grid-template-columns: 1fr; text-align: center; }
+            .logo { max-width: 360px; margin-inline: auto; }
+            .tool-link { text-align: left; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .tool-link { transition: none; }
+            .tool-link:hover { transform: none; }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="hero">
+            <img class="logo" src="assets/images/Main%20Logo.png"
+                 alt="Odyssey Survivor New Zealand All Stars">
+            <section aria-labelledby="portal-heading">
+                <h1 id="portal-heading">Host Control Center</h1>
+                <p class="season">Odyssey Survivor: New Zealand — All Stars</p>
+                <nav class="ceremonies" aria-label="Game ceremonies">
+                    <h2>Tribe Ceremonies</h2>
+                    <a class="tool-link" href="ceremonies/initial-tribe-selection.html">
+                        <strong>Initial Tribe Selection</strong>
+                        <span>Assign 30 contestants to Kararea, Whai and Puru.</span>
+                        <span>Open ceremony &rarr;</span>
+                    </a>
+                </nav>
+                <p class="note">Use this portal to launch the ceremony. Contestant information and results are handled locally in your browser.</p>
+            </section>
+        </div>
+        <footer>Odyssey Survivor &middot; New Zealand All Stars</footer>
+    </main>
+</body>
+</html>
