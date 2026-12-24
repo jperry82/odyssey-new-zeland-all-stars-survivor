@@ -1,0 +1,203 @@
+/* Odyssey Survivor — shared host interface 1.1.0.
+   Scoped outside the cinematic presentation; existing artwork and timing styles are untouched. */
+.ceremony-nav {
+    display:flex;
+    align-items:center;
+    margin:0 0 12px;
+}
+.ceremony-app .host-return {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:42px;
+    padding:9px 15px;
+    border:1px solid #516169;
+    border-radius:7px;
+    background:#182328;
+    color:#f3f5f4;
+    font:inherit;
+    font-size:.92rem;
+    font-weight:600;
+    text-decoration:none;
+    text-align:center;
+    transition:background .16s,border-color .16s;
+}
+.ceremony-app .host-return:hover {
+    background:#25343a;
+    border-color:#d4b477;
+}
+.ceremony-app .host-return:focus-visible,
+.host-controls button:focus-visible,
+.host-controls summary:focus-visible {
+    outline:3px solid #d4b477;
+    outline-offset:3px;
+}
+.ceremony-app .host-controls {
+    max-width:1120px;
+    margin:24px auto 0;
+    background:#111a1f;
+    border:1px solid #344248;
+    padding:clamp(16px,3vw,30px);
+}
+.host-controls .control-heading {
+    align-items:flex-start;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+.host-controls .control-heading h2 {
+    font-size:clamp(1.15rem,2.5vw,1.5rem);
+    font-weight:700;
+    line-height:1.25;
+}
+.host-controls .control-heading p {
+    font-size:.92rem;
+    line-height:1.45;
+}
+.host-controls textarea {
+    min-height:150px;
+    background:#0c1317;
+    border:1px solid #46565c;
+    border-radius:8px;
+}
+.host-controls .button-grid {
+    display:grid;
+    gap:10px;
+    margin:0;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.host-controls .ceremony-options {
+    margin-top:10px;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+}
+.host-controls button {
+    min-height:44px;
+    padding:10px 13px;
+    border:1px solid #536269;
+    border-radius:7px;
+    box-shadow:none;
+    color:#f0f3f3;
+    background:#1d292e;
+    font-size:.93rem;
+    font-weight:600;
+    line-height:1.3;
+    white-space:normal;
+    transition:background .16s,border-color .16s,color .16s;
+}
+.host-controls button:hover:not(:disabled) {
+    background:#304047;
+    border-color:#d4b477;
+}
+.host-controls button.primary-button,
+.host-controls button.download-primary {
+    background:#d4b477;
+    border-color:#d4b477;
+    color:#161b1b;
+}
+.host-controls button.primary-button:hover:not(:disabled),
+.host-controls button.download-primary:hover:not(:disabled) {
+    background:#e7cd99;
+    border-color:#e7cd99;
+    color:#111719;
+}
+.host-controls button.danger-button {
+    background:#20292c;
+    color:#f5b3ad;
+    border-color:#95615d;
+}
+.host-controls button.danger-button:hover:not(:disabled) {
+    background:#442b2b;
+    border-color:#e7a39b;
+}
+.host-controls button[aria-pressed="true"] {
+    border-color:#799c8b;
+    background:#20382f;
+    color:#e6f6e9;
+}
+.host-controls button:disabled {
+    opacity:.46;
+    cursor:not-allowed;
+}
+.host-controls .development-note {
+    margin:10px 0 0;
+    color:#b1bdc0;
+    font-size:.83rem;
+    line-height:1.45;
+}
+.host-controls .results-panel {
+    margin-top:25px;
+    padding-top:22px;
+    border-top:1px solid #3b474b;
+}
+.host-controls .results-panel h3 {
+    margin:0 0 15px;
+    font-size:1.24rem;
+    color:#f1f3ee;
+}
+.host-controls .results-actions {
+    grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr));
+}
+.host-controls .individual-images {
+    margin-top:20px;
+}
+.host-controls .individual-images h4 {
+    margin:0 0 9px;
+    color:#c6d0d1;
+    font-size:.88rem;
+    font-weight:600;
+}
+.host-controls .individual-grid {
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));
+}
+.host-controls .results-panel details {
+    margin-top:19px;
+}
+.host-controls .results-panel summary {
+    padding:9px 0;
+    color:#e3c993;
+    font-size:.94rem;
+}
+.host-controls .results-panel th {
+    background:#203037;
+}
+.host-controls .results-panel .results-table-wrap {
+    border-color:#3d4e54;
+}
+.host-controls .backup-controls {
+    border-top:1px solid #3b474b;
+    margin-top:24px;
+    padding-top:18px;
+}
+.host-controls .backup-note {
+    color:#b1bdc0;
+    font-size:.86rem;
+    margin:0 0 12px;
+}
+.host-controls .host-footer {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+}
+.host-controls .host-footer #restoreButton,
+.host-controls .host-footer .host-return {
+    min-height:42px;
+}
+.host-controls .result-message {
+    font-size:.92rem;
+    line-height:1.4;
+    overflow-wrap:anywhere;
+}
+.host-controls .result-message:empty {display:none}
+@media(max-width:640px) {
+    .host-controls .ceremony-actions {grid-template-columns:1fr 1fr}
+    .host-controls .ceremony-actions #startButton {grid-row:1;grid-column:2}
+    .host-controls .ceremony-actions #pauseButton {grid-column:1/-1}
+    .host-controls .ceremony-options {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .host-controls .results-actions {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .host-controls .results-actions #downloadButton {grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce) {
+    .host-controls button,.ceremony-app .host-return {transition:none}
+}
