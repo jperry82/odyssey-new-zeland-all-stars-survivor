@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>First Tribe Rebalancing | Odyssey Survivor</title>
+<link rel="stylesheet" href="../assets/css/ceremony.css?v=0.4.0">
+<link rel="stylesheet" href="../assets/css/ceremony-results.css?v=1.0.0">
+<link rel="stylesheet" href="../assets/css/tribe-rebalancing.css?v=1.0.0">
+</head>
+<body>
+<main class="ceremony-app">
+<section id="presentation" class="presentation rebalance-presentation" aria-label="First tribe rebalancing ceremony">
+    <div class="ambient-glow"></div>
+    <div class="ambient-particles"></div>
+    <div class="storm-layer" aria-hidden="true"></div>
+    <header class="ceremony-header">
+        <img class="season-logo" src="../assets/images/Main%20Logo.png" alt="Odyssey Survivor New Zealand All Stars">
+        <h1>THE TURNING OF THE TRIBES</h1>
+        <p class="season-subtitle">FIRST TRIBE REBALANCING — NEW ZEALAND ALL STARS</p>
+    </header>
+    <section class="reveal-area">
+        <p id="revealLabel" class="reveal-label">THE GAME HAS CHANGED</p>
+        <h2 id="contestantName" aria-live="polite">AWAITING CEREMONY</h2>
+        <p id="assignmentText">24 castaways. Three tribes. A new beginning.</p>
+    </section>
+    <section class="tribe-grid" aria-label="Tribe assignments">
+        <article id="tribe-kararea" class="tribe-card kararea">
+            <img class="tribe-image" src="../assets/images/Kararea.jpg" alt="Kararea tribe">
+            <h2>KARAREA</h2>
+            <p class="tribe-count"><span id="count-kararea">0</span> / 8 CASTAWAYS</p>
+            <ol id="roster-kararea" class="tribe-roster"></ol>
+        </article>
+        <article id="tribe-whai" class="tribe-card whai">
+            <img class="tribe-image" src="../assets/images/Whai.jpg" alt="Whai tribe">
+            <h2>WHAI</h2>
+            <p class="tribe-count"><span id="count-whai">0</span> / 8 CASTAWAYS</p>
+            <ol id="roster-whai" class="tribe-roster"></ol>
+        </article>
+        <article id="tribe-puru" class="tribe-card puru">
+            <img class="tribe-image" src="../assets/images/Puru.jpg" alt="Puru tribe">
+            <h2>PURU</h2>
+            <p class="tribe-count"><span id="count-puru">0</span> / 8 CASTAWAYS</p>
+            <ol id="roster-puru" class="tribe-roster"></ol>
+        </article>
+    </section>
+    <footer class="presentation-footer">
+        <p><span id="assignedCount">0</span> OF 24 CASTAWAYS REASSIGNED</p>
+        <div class="progress-track"><div id="ceremonyProgress" class="progress-fill"></div></div>
+    </footer>
+</section>
+
+<section class="host-controls" aria-label="Host controls">
+    <div class="control-heading">
+        <div><a class="portal-link" href="../index.html">← Host Control Center</a>
+        <h2>First Tribe Rebalancing</h2><p>24 contestants • complete random reshuffle • 8 per tribe</p></div>
+        <span id="ceremonyStatus" class="status-indicator" role="status">STANDBY</span>
+    </div>
+    <div class="roster-input">
+        <label for="contestantRoster">24 Remaining Contestants</label>
+        <textarea id="contestantRoster" rows="8" placeholder="Paste the 24 active contestants from the First Name and Last Name columns. Last name may be blank." spellcheck="false"></textarea>
+        <p id="rosterFeedback" class="roster-feedback" aria-live="polite">Awaiting roster.</p>
+    </div>
+    <label class="fullscreen-option"><input type="checkbox" id="fullscreenOnStart"> Start / replay in full screen (recommended for recording)</label>
+    <div class="button-grid">
+        <button id="validateButton" disabled>Validate Roster</button>
+        <button id="startButton" class="primary-button" disabled>Start Rebalancing</button>
+        <button id="pauseButton" disabled>Pause / Resume</button>
+        <button id="fullscreenButton">Full Screen</button>
+        <button id="musicButton" aria-pressed="true">Music: ON</button>
+        <button id="effectsButton" aria-pressed="true">Storm Effects: ON</button>
+        <button id="resetButton" class="danger-button">Reset Ceremony</button>
+    </div>
+    <p id="soundtrackStatus" class="development-note" aria-live="polite">Loading The Turning of the Tribes…</p>
+    <p class="development-note">Press Space during the presentation to pause or resume. Esc exits full screen. A complete reshuffle may leave a contestant in their original tribe by chance. Do not reset official results.</p>
+
+    <section id="resultsPanel" class="results-panel" hidden>
+        <h3>Official rebalancing results</h3>
+        <div class="button-grid">
+            <button id="downloadButton">Download All Tribes PNG</button>
+            <button id="downloadKararea">Kararea PNG</button>
+            <button id="downloadWhai">Whai PNG</button>
+            <button id="downloadPuru">Puru PNG</button>
+            <button id="replayButton">Replay Same Assignments</button>
+            <button id="backupButton">Save Results Backup</button>
+        </div>
+        <details>
+            <summary>24 assignments in the pasted roster order</summary>
+            <div class="results-table-wrap"><table><thead><tr><th>Contestant</th><th>New tribe</th></tr></thead><tbody id="resultsTable"></tbody></table></div>
+        </details>
+        <section class="sheet-export" aria-label="Google Sheets export">
+            <h3>Update Current Tribe in Google Sheets</h3>
+            <p>Unfilter Master Roster so all 30 contestants are visible in their original rows 12–41. Paste the <strong>First Name and Last Name columns for all 30 contestants</strong> below. This is for row matching only. The six eliminated players will be excluded from updates.</p>
+            <div class="roster-input">
+                <label for="masterRoster">All 30 Master Roster names, in worksheet order</label>
+                <textarea id="masterRoster" rows="8" spellcheck="false" placeholder="Paste all 30 name rows, without headers."></textarea>
+            </div>
+            <div class="button-grid"><button id="useInitialRoster">Load initial ceremony roster (if saved here)</button><button id="matchButton" class="primary-button">Match Worksheet Rows</button></div>
+            <p id="matchStatus" role="status" aria-live="polite"></p>
+            <section id="mappingPanel" hidden>
+                <div class="results-table-wrap"><table><thead><tr><th>Sheet row</th><th>Contestant</th><th>Action / Current Tribe</th></tr></thead><tbody id="mappingTable"></tbody></table></div>
+                <label class="fullscreen-option"><input type="checkbox" id="verifyMapping"> I verified these names against the unfiltered Master Roster rows 12–41.</label>
+                <p>Copy each block separately. In the unfiltered worksheet, select the stated H cell and paste values only (Ctrl+Shift+V). Never paste into G. Blocks skip eliminated rows entirely.</p>
+                <div id="exportBlocks"></div>
+                <textarea id="clipboardFallback" rows="5" readonly hidden aria-label="Manual copy fallback"></textarea>
+            </section>
+        </section>
+    </section>
+    <section class="backup-controls">
+        <p>Keep a private backup of your official draw. Never upload roster data or backups to GitHub.</p>
+        <div class="button-grid"><button id="restoreButton">Restore Rebalancing Backup</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
+        <p id="resultMessage" class="result-message" role="status" aria-live="polite"></p>
+    </section>
+</section>
+</main>
+<audio id="ceremonyAudio" src="../assets/audio/The_Turning_of_the_Tribes.mp3" preload="auto"></audio>
+<script src="../assets/js/randomization.js?v=0.1.0" defer></script>
+<script src="../assets/js/rebalancing-results.js?v=1.0.0" defer></script>
+<script src="../assets/js/first-tribe-rebalancing.js?v=1.0.0" defer></script>
+</body>
+</html>
