@@ -8,9 +8,11 @@
 <link rel="stylesheet" href="../assets/css/ceremony.css?v=0.4.0">
 <link rel="stylesheet" href="../assets/css/ceremony-results.css?v=1.0.0">
 <link rel="stylesheet" href="../assets/css/final-merge.css?v=1.0.0">
+<link rel="stylesheet" href="../assets/css/host-ui.css?v=1.1.0">
 </head>
 <body>
 <main class="ceremony-app">
+    <nav class="ceremony-nav" aria-label="Page navigation"><a class="host-return" href="../index.html">← Host Control Center</a></nav>
 <section id="presentation" class="presentation ocean-presentation" aria-label="Final merge ceremony">
     <div class="ambient-glow"></div>
     <div class="ambient-particles"></div>
@@ -52,68 +54,62 @@
 </section>
 
 <section class="host-controls" aria-label="Host controls">
-    <div class="control-heading">
-        <div><a class="portal-link" href="../index.html">← Host Control Center</a>
-        <h2>Final Merge Ceremony</h2><p>12 contestants • randomized reveal order • one merged tribe</p></div>
-        <span id="ceremonyStatus" class="status-indicator" role="status">STANDBY</span>
-    </div>
-    <div class="roster-input">
-        <label for="contestantRoster">12 Remaining Contestants</label>
-        <textarea id="contestantRoster" rows="8" placeholder="Paste the 12 active contestants from the First Name and Last Name columns. Last name may be blank." spellcheck="false"></textarea>
-        <p id="rosterFeedback" class="roster-feedback" aria-live="polite">Awaiting roster.</p>
-    </div>
-    <label class="fullscreen-option"><input type="checkbox" id="fullscreenOnStart"> Start / replay in full screen (recommended for recording)</label>
-    <div class="button-grid">
-        <button id="validateButton" disabled>Validate Roster</button>
-        <button id="startButton" class="primary-button" disabled>Start Merge</button>
-        <button id="pauseButton" disabled>Pause / Resume</button>
-        <button id="fullscreenButton">Full Screen</button>
-        <button id="musicButton" aria-pressed="true">Music: ON</button>
-        <button id="effectsButton" aria-pressed="true">Ocean Effects: ON</button>
-        <button id="resetButton" class="danger-button">Reset Ceremony</button>
-    </div>
-    <p id="soundtrackStatus" class="development-note" aria-live="polite">Loading The Convergence…</p>
-    <p class="development-note">Press Space during the presentation to pause or resume. Esc exits full screen. All 12 contestants join Mangopare; only their reveal order is randomized. Do not reset official results.</p>
-
-    <section id="resultsPanel" class="results-panel" hidden>
-        <h3>Official merge results</h3>
-        <div class="button-grid">
-            <button id="downloadButton">Download Mangopare PNG</button>
-            <button id="replayButton">Replay Same Reveal Order</button>
-            <button id="backupButton">Save Results Backup</button>
-        </div>
-        <details>
-            <summary>12 assignments in the pasted roster order</summary>
-            <div class="results-table-wrap"><table><thead><tr><th>Contestant</th><th>New tribe</th></tr></thead><tbody id="resultsTable"></tbody></table></div>
-        </details>
-        <section class="sheet-export" aria-label="Google Sheets export">
-            <h3>Update Current Tribe in Google Sheets</h3>
-            <p>Unfilter Master Roster so all 30 contestants are visible in their original rows 12–41. Paste the <strong>First Name and Last Name columns for all 30 contestants</strong> below. This is for row matching only. The eighteen eliminated players will be excluded from updates.</p>
-            <div class="roster-input">
-                <label for="masterRoster">All 30 Master Roster names, in worksheet order</label>
-                <textarea id="masterRoster" rows="8" spellcheck="false" placeholder="Paste all 30 name rows, without headers."></textarea>
+        <div class="control-heading">
+            <div>
+                <h2>Final Merge Ceremony</h2>
+                <p>12 contestants • one merged tribe</p>
             </div>
-            <div class="button-grid"><button id="useInitialRoster">Load initial ceremony roster (if saved here)</button><button id="matchButton" class="primary-button">Match Worksheet Rows</button></div>
-            <p id="matchStatus" role="status" aria-live="polite"></p>
-            <section id="mappingPanel" hidden>
-                <div class="results-table-wrap"><table><thead><tr><th>Sheet row</th><th>Contestant</th><th>Action / Current Tribe</th></tr></thead><tbody id="mappingTable"></tbody></table></div>
-                <label class="fullscreen-option"><input type="checkbox" id="verifyMapping"> I verified these names against the unfiltered Master Roster rows 12–41.</label>
-                <p>Copy each block separately. In the unfiltered worksheet, select the stated H cell and paste values only (Ctrl+Shift+V). Never paste into G. Blocks skip eliminated rows entirely.</p>
-                <div id="exportBlocks"></div>
-                <textarea id="clipboardFallback" rows="5" readonly hidden aria-label="Manual copy fallback"></textarea>
-            </section>
+            <span id="ceremonyStatus" class="status-indicator" role="status">STANDBY</span>
+        </div>
+        <div class="roster-input">
+            <label for="contestantRoster">12 Remaining Contestants</label>
+            <textarea id="contestantRoster" rows="8" placeholder="Paste 12 names here. First and last names may be in separate columns. Last names are optional." spellcheck="false"></textarea>
+            <p id="rosterFeedback" class="roster-feedback" aria-live="polite">Awaiting roster.</p>
+        </div>
+        <label class="fullscreen-option">
+            <input type="checkbox" id="fullscreenOnStart"> Start / replay in full screen
+        </label>
+        <div class="button-grid ceremony-actions" aria-label="Ceremony actions">
+            <button type="button" id="validateButton" disabled>Validate Roster</button>
+            <button type="button" id="startButton" class="primary-button" disabled>Start Ceremony</button>
+            <button type="button" id="pauseButton" disabled>Pause</button>
+        </div>
+        <div class="button-grid ceremony-options" aria-label="Presentation options">
+            <button type="button" id="fullscreenButton">Full Screen</button>
+            <button type="button" id="musicButton" aria-pressed="true">Music: On</button>
+            <button type="button" id="effectsButton" aria-pressed="true">Effects: On</button>
+            <button type="button" id="resetButton" class="danger-button">Reset</button>
+        </div>
+        <p id="soundtrackStatus" class="development-note" aria-live="polite">Loading The Convergence…</p>
+        <p class="development-note">Space pauses or resumes. Esc exits full screen.</p>
+        <section id="resultsPanel" class="results-panel" hidden>
+            <h3>Official results</h3>
+            <div class="button-grid results-actions">
+                <button type="button" id="downloadButton" class="download-primary">Download Results Image</button>
+                <button type="button" id="replayButton">Replay</button>
+                <button type="button" id="backupButton">Save Backup</button>
+            </div>
+            <details>
+                <summary>View tribe assignments</summary>
+                <div class="results-table-wrap">
+                    <table><thead><tr><th>Contestant</th><th>Tribe</th></tr></thead><tbody id="resultsTable"></tbody></table>
+                </div>
+            </details>
+        </section>
+        <section class="backup-controls" aria-label="Restore results">
+            <p class="backup-note">Keep backups private. Restore a backup to recover the same results.</p>
+            <div class="host-footer">
+                <button type="button" id="restoreButton">Restore Backup</button>
+                <input id="backupFile" type="file" accept=".json,application/json" hidden>
+                <a class="host-return" href="../index.html">← Host Control Center</a>
+            </div>
+            <p id="resultMessage" class="result-message" role="status" aria-live="polite"></p>
         </section>
     </section>
-    <section class="backup-controls">
-        <p>Keep a private backup of your official draw. Never upload roster data or backups to GitHub.</p>
-        <div class="button-grid"><button id="restoreButton">Restore Merge Backup</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
-        <p id="resultMessage" class="result-message" role="status" aria-live="polite"></p>
-    </section>
-</section>
 </main>
 <audio id="ceremonyAudio" src="../assets/audio/The_Convergence.mp3" preload="auto"></audio>
 <script src="../assets/js/randomization.js?v=0.1.0" defer></script>
 <script src="../assets/js/merge-results.js?v=1.0.0" defer></script>
-<script src="../assets/js/final-merge.js?v=1.0.0" defer></script>
+<script src="../assets/js/final-merge.js?v=1.1.0" defer></script>
 </body>
 </html>

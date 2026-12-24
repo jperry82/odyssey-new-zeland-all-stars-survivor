@@ -19,11 +19,13 @@
 
     <link rel="stylesheet" href="../assets/css/ceremony-results.css?v=1.0.0">
 
+<link rel="stylesheet" href="../assets/css/host-ui.css?v=1.1.0">
 </head>
 
 <body>
 
     <main class="ceremony-app">
+    <nav class="ceremony-nav" aria-label="Page navigation"><a class="host-return" href="../index.html">← Host Control Center</a></nav>
 
         <!-- CINEMATIC PRESENTATION AREA -->
 
@@ -166,141 +168,68 @@
 
         <!-- HOST CONTROL CENTER -->
 
-        <section class="host-controls">
-
-            <div class="control-heading">
-
-                <div>
-
-                    <h2>Ceremony Host Controls</h2>
-
-                    <p>
-                        Initial tribe assignment
-                    </p>
-
-                </div>
-
-                <span id="ceremonyStatus"
-                      class="status-indicator">
-                    STANDBY
-                </span>
-
+        <section class="host-controls" aria-label="Host controls">
+        <div class="control-heading">
+            <div>
+                <h2>Initial Tribe Selection</h2>
+                <p>30 contestants • three tribes of 10</p>
             </div>
-
-            <!-- ROSTER INPUT -->
-
-            <div class="roster-input">
-
-                <label for="contestantRoster">
-                    Contestant Roster
-                </label>
-
-                <textarea
-                    id="contestantRoster"
-                    rows="8"
-                    placeholder="Paste 30 rows from the First Name and Last Name columns (last name may be blank)."
-                    spellcheck="false"></textarea>
-
-                <p id="rosterFeedback"
-                   class="roster-feedback">
-                    Awaiting contestant roster.
-                </p>
-
+            <span id="ceremonyStatus" class="status-indicator" role="status">STANDBY</span>
+        </div>
+        <div class="roster-input">
+            <label for="contestantRoster">30 Contestants</label>
+            <textarea id="contestantRoster" rows="8" placeholder="Paste 30 names here. First and last names may be in separate columns. Last names are optional." spellcheck="false"></textarea>
+            <p id="rosterFeedback" class="roster-feedback" aria-live="polite">Awaiting roster.</p>
+        </div>
+        <label class="fullscreen-option">
+            <input type="checkbox" id="fullscreenOnStart"> Start / replay in full screen
+        </label>
+        <div class="button-grid ceremony-actions" aria-label="Ceremony actions">
+            <button type="button" id="validateButton" disabled>Validate Roster</button>
+            <button type="button" id="startButton" class="primary-button" disabled>Start Ceremony</button>
+            <button type="button" id="pauseButton" disabled>Pause</button>
+        </div>
+        <div class="button-grid ceremony-options" aria-label="Presentation options">
+            <button type="button" id="fullscreenButton">Full Screen</button>
+            <button type="button" id="musicButton" aria-pressed="true">Music: On</button>
+            <button type="button" id="effectsButton" aria-pressed="true" disabled>Sound Effects: On</button>
+            <button type="button" id="resetButton" class="danger-button" disabled>Reset</button>
+        </div>
+        
+        <p class="development-note">Space pauses or resumes. Esc exits full screen.</p>
+        <section id="resultsPanel" class="results-panel" hidden>
+            <h3>Official results</h3>
+            <div class="button-grid results-actions">
+                <button type="button" id="downloadButton" class="download-primary" disabled>Download Results Image</button>
+                <button type="button" id="replayButton" disabled>Replay</button>
+                <button type="button" id="backupButton" disabled>Save Backup</button>
             </div>
-
-            <label class="fullscreen-option">
-                <input type="checkbox" id="fullscreenOnStart">
-                Start / replay in full screen (recommended for recording)
-            </label>
-
-            <!-- PRIMARY CONTROLS -->
-
-            <div class="button-grid">
-
-                <button id="validateButton"
-                        disabled>
-                    Validate Roster
-                </button>
-
-                <button id="startButton"
-                        class="primary-button"
-                        disabled>
-                    Start Ceremony
-                </button>
-
-                <button id="pauseButton"
-                        disabled>
-                    Pause / Resume
-                </button>
-
-                <button id="fullscreenButton">
-                    Full Screen
-                </button>
-
-                <button id="musicButton">
-                    Music: ON
-                </button>
-
-                <button id="effectsButton"
-                        disabled>
-                    Effects: ON
-                </button>
-
-                <button id="copyButton"
-                        disabled>
-                    Copy Tribes for Sheets
-                </button>
-
-                <button id="downloadButton"
-                        disabled>
-                    Download All Tribes PNG
-                </button>
-
-                <button id="resetButton"
-                        class="danger-button"
-                        disabled>
-                    Reset Ceremony
-                </button>
-
+            <div class="individual-images">
+                <h4>Individual tribe images</h4>
+                <div class="button-grid individual-grid">
+                <button type="button" id="downloadKararea" disabled>Download Kararea</button>
+                <button type="button" id="downloadWhai" disabled>Download Whai</button>
+                <button type="button" id="downloadPuru" disabled>Download Puru</button>
+                </div>
             </div>
-
-            <p class="development-note">
-                Paste First Name and Last Name together for all 30 contestants in worksheet order. Last names are optional. A single full-name column also works. Press Space to pause or resume
-                during the presentation. Press Esc to exit full screen. Do not reset official results.
-            </p>
-            <section id="resultsPanel" class="results-panel" hidden>
-                <h3>Official tribe results</h3>
-                <p>Review the names in the original roster order below. Copy Tribes for Sheets,
-                   then paste values only into <strong>Master Roster!G12</strong> (G and H).
-                   Confirm the destination names are still in the same order. Do not paste into a sorted or filtered roster.</p>
-                <details>
-                    <summary>Verify the 30 names and assignments before pasting</summary>
-                    <div class="results-table-wrap">
-                        <table><thead><tr><th>Sheet row</th><th>Contestant</th><th>Tribe (G &amp; H)</th></tr></thead>
-                        <tbody id="resultsTable"></tbody></table>
-                    </div>
-                </details>
-                <textarea id="clipboardFallback" rows="5" readonly hidden aria-label="Manually copy these tribe assignments"></textarea>
-                <div class="button-grid">
-                    <button id="downloadKararea" disabled>Kararea PNG</button>
-                    <button id="downloadWhai" disabled>Whai PNG</button>
-                    <button id="downloadPuru" disabled>Puru PNG</button>
-                    <button id="replayButton" disabled>Replay Same Assignments</button>
-                    <button id="backupButton" disabled>Save Results Backup</button>
+            <details>
+                <summary>View tribe assignments</summary>
+                <div class="results-table-wrap">
+                    <table><thead><tr><th>Contestant</th><th>Tribe</th></tr></thead><tbody id="resultsTable"></tbody></table>
                 </div>
-            </section>
-            <section class="backup-controls">
-                <p>Save a backup after the official draw so you can recover the exact results in another browser or on another computer. Keep this private; do not upload it to GitHub.</p>
-                <div class="button-grid">
-                    <button id="restoreButton">Restore Results Backup</button>
-                    <input id="backupFile" type="file" accept=".json,application/json" hidden>
-                </div>
-                <p class="result-message" id="resultMessage" role="status" aria-live="polite"></p>
-            </section>
-
+            </details>
         </section>
-
-    </main>
+        <section class="backup-controls" aria-label="Restore results">
+            <p class="backup-note">Keep backups private. Restore a backup to recover the same results.</p>
+            <div class="host-footer">
+                <button type="button" id="restoreButton">Restore Backup</button>
+                <input id="backupFile" type="file" accept=".json,application/json" hidden>
+                <a class="host-return" href="../index.html">← Host Control Center</a>
+            </div>
+            <p id="resultMessage" class="result-message" role="status" aria-live="polite"></p>
+        </section>
+    </section>
+</main>
 
     <!-- SOUNDTRACK -->
 
@@ -325,10 +254,10 @@
     defer>
 </script>
 
-<script src="../assets/js/ceremony-results.js?v=1.0.0" defer></script>
+<script src="../assets/js/ceremony-results.js?v=1.1.0" defer></script>
 
 <script
-    src="../assets/js/initial-tribe-selection.js?v=1.0.1"
+    src="../assets/js/initial-tribe-selection.js?v=1.1.0"
     defer>
 </script>
 
